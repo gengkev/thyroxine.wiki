@@ -1,5 +1,5 @@
-Welcome to the thyroxine wiki!
+Welcome to the thyroxine wiki! thyroxine was created in the fall of 2014 as its first author's sort of mindless pursuit towards doing something interesting with Android. Its development was spurred by the discovery of Iodine's unofficial APIs for Eighth and News. Currently, thyroxine implements basic News and Eighth functionality. This is supported by an SQL databases that is updated using a SyncAdapter for offline use. Android's native account service is used to hold Iodine authentication credentials.
 
-Other projects of interests:
-* [android-tjintranet](https://code.google.com/p/android-tjintranet/), which was built in early 2010. The application was apparently able to sign into Intranet and load the news feed by parsing its HTML. However, I could not verify this myself as sign-in didn't work, and I was too lazy to figure out why.
-* [Iolite](https://github.com/el1t/Iolite), an Iodine client born in late 2014. After signing in, it provides eighth period and schedule functionality via Iodine's unofficial API. It is currently available [on the Play Store](https://play.google.com/store/apps/details?id=com.el1t.iolite), and is likely the only one with users.
+Other projects of interest:
+* [android-tjintranet](https://code.google.com/p/android-tjintranet/), which was built in early 2010, although development seems to have halted since then. The application was apparently able to sign into Intranet and load the news feed by parsing its HTML. However, I could not verify this myself as sign-in didn't work, and I was too lazy to figure out why.
+* [Iolite](https://github.com/el1t/Iolite), an Iodine client born in late 2014. After signing in, it provides eighth period and schedule functionality via Iodine's unofficial API. It is currently available [on the Play Store](https://play.google.com/store/apps/details?id=com.el1t.iolite), and is likely the only one with users. Encouraged!
