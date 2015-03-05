@@ -5,11 +5,14 @@ This is an attempt to document the unofficial API of Iodine. Note that this docu
   * [[Login (POST /api/)|Iodine-API-Documentation#login-post-api]]
   * [[Logout (GET /logout)|Iodine-API-Documentation#logout-get-logout]]
 * [[Day Schedule|Iodine-API-Documentation#day-schedule]]
-  * [[Block|Iodine-API-Documentation#block]]
   * [[Schedule|Iodine-API-Documentation#schedule]]
   * [[GET /ajax/dayschedule/json{?date}|Iodine-API-Documentation#get-ajaxdayschedulejsondate]]
   * [[GET /ajax/dayschedule/json_exp{?start,end}|Iodine-API-Documentation#get-ajaxdayschedulejson_expstartend]]
-* Eighth
+* [[Eighth|Iodine-API-Documentation#eighth]]
+  * [[Block|Iodine-API-Documentation#block]]
+  * [[Activity|Iodine-API-Documentation#activity]]
+  * [[GET /api/eighth/get_activity/{aid}|Iodine-API-Documentation#get-apieighthget-activityaid]]
+  * [[GET /api/eighth/list_blocks/{uid}{?start_date,daysforward}|Iodine-API-Documentation#get-apieighthlist-blocksuidstart-datedaysforward]]
 * [[News|Iodine-API-Documentation#news]]
   * [[Post|Iodine-API-Documentation#post]]
   * [[GET /api/news/show/{id}|Iodine-API-Documentation#get-apinewsshowid]]
@@ -119,19 +122,8 @@ This API does not require authentication.
 
 Most of the source code pertaining to this module can be found inside [dayschedule.mod.php5](https://github.com/tjcsl/iodine/blob/master/modules/dayschedule/dayschedule.mod.php5).
 
-## Block
-The *Block* resource (JSON) represents a block, or period, inside a certain schedule. It provides the name and start/end times of that block.
-
-### Properties
-- `num` The block's position in the schedule (1-indexed)
-- `name` A human-readable description of the period (may contain `<br>`)
-- `times`
-  - `start` When the block starts
-  - `end` When the block ends
-  - `times` The start and end times in a human-readable form.
-
 ## Schedule
-The *Schedule* resource (JSON) represents the bell schedule on a single day, consisting of multiple *Block* resources.
+The *Schedule* resource (JSON) represents the bell schedule on a single day, consisting of multiple *Period* resources.
 
 ### Properties
 - `dayname` Human-readable date, e.g. "Tuesday, February 3"
@@ -140,8 +132,13 @@ The *Schedule* resource (JSON) represents the bell schedule on a single day, con
   - `today` The date of the retrieved schedule (ex. `20150203`)
   - `yesterday` (ex. `20150202`)
   - `tomorrow` (ex. `20150204`)
-- `schedule` An array of Block resources.
-
+- `schedule` A collection of blocks
+  - `num` The block's position in the schedule (1-indexed)
+  - `name` A human-readable description of the period (may contain `<br>`)
+  - `times`
+    - `start` When the block starts
+    - `end` When the block ends
+    - `times` The start and end times in a human-readable form
 
 ### GET /ajax/dayschedule/json{?date}
 Returns the *Schedule* resource for a specific date.
@@ -270,6 +267,210 @@ Note that only the first two blocks of each day are listed here.
 }
 ```
 
+
+# Eighth
+The Eighth API allows users to view and sign up for 8th period activities.
+
+## Block
+
+### Properties
+- `bid` The block's ID
+- `date` When the block takes place
+  - `str`
+  - `iso`
+  - `disp`
+- `disp` Display string representing the block
+- `type` A letter identifying which 8th period block of the day this is (e.g. `A`, `B`, ... `F`)
+- `locked` Whether the block has been locked and no more changes may be made (`0` or `1`)
+- `activity` An *Activity* resource representing the activity that the logged-in user has selected
+
+## Activity
+
+### Properties
+#### Always the same
+- `aid` Activity ID
+- `name` Name
+- `description` Description
+- Boolean flags (`0` or `1`)
+  - `restricted` Whether signup is restricted to certain users
+  - `presign` Whether signup is only allowed 1 day before the activity
+  - `oneaday` Whether this activity may be selected only once a day
+  - `bothblocks` Whether users must sign up for this activity during both A and B blocks
+  - `sticky` Whether users are stuck to this activity (not permitted to select another activity)
+  - `special` Whether this activity is special (listed at the top)
+  - `calendar`
+
+#### Dependent on the block
+Note that `member_count` and `capacity` are only returned when calling the get_block method.
+
+- `comment` Comment about this activity during this block
+- `advertisement`
+- `block` A brief representation of the block
+  - `bid`
+  - `date`
+  - `block`
+  - `locked`
+- `bid` The block ID
+- `block_sponsors` Staff sponsors of this activity
+  - `sponsor`
+    - `sid` Sponsor ID
+    - `fname` First name
+    - `lname` Last name
+    - `userid` Iodine UID number
+- `block_rooms` Rooms in which this activity will take place
+  - `room`
+    - `rid` Room ID
+    - `name` Name
+    - `capacity` Capacity
+- `member_count` How many people are signed up for this activity
+- `capacity` The maximum number of people that may sign up for this activity
+- Boolean flags (`0` or `1`)
+  - `cancelled` Whether this activity has been cancelled
+  - `attendancetaken` Whether attendance has been taken for this activity
+
+## GET /api/eighth/get_activity/{aid}
+Retrieves the *Activity* with the given AID.
+
+The result is an XML representation of the *Activity* inside of an `activity` tag. This tag is a child of the root `eighth` tag.
+
+#### Parameters
+- `aid` AID of the requested *Activity*
+
+#### Example Result
+
+```xml
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE eighth [
+ 
+<!ELEMENT eighth (body,error,debug)>
+<!ELEMENT body (#PCDATA)>
+<!ELEMENT error (#PCDATA)>
+<!ELEMENT debug (#PCDATA)>
+]>
+<eighth>
+  <activity>
+    <aid>204</aid>
+    <name>Computer Team (Senior)</name>
+    <sponsors/>
+    <rooms>
+      <room>1</room>
+    </rooms>
+    <description>Our objective is to practice and enhance problem-solving skills involving programming. We compete in several contests, including USACO, Topcoder, and ACM on the national/international level.</description>
+    <restricted>0</restricted>
+    <presign>0</presign>
+    <oneaday>0</oneaday>
+    <bothblocks>0</bothblocks>
+    <sticky>0</sticky>
+    <special>0</special>
+    <calendar>0</calendar>
+  </activity>
+  <error></error>
+  <debug></debug>
+</eighth>
+```
+
+## GET /api/eighth/list_blocks/{uid}{?start_date,daysforward}
+Retrieves all *Block* resources corresponding to the provided dates. The selected activities listed correspond to the provided UID.
+
+Note that the *Activity* resources returned from this method will NOT include the `member_count` or `capacity` fields.
+
+The result is an XML representation of each *Block*, each of which is inside an `block` tag. All of them are children of the `blocks` tag, which is a child of the root `eighth` tag.
+
+#### Parameters
+- `uid` (default: current user) The Iodine UID or UID number of the user to obtain the selected activities of; this will fail if the logged-in user does not have permission to view that user's 8th period schedule
+- `start_date` (default: date of next block) The date at which to begin retrieving *Block* resources
+- `daysforward` (default: `99999`) The number of days to retrieve *Block* resources from
+
+#### Example Result
+
+```xml
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE eighth [
+ 
+<!ELEMENT eighth (body,error,debug)>
+<!ELEMENT body (block*)>
+<!ELEMENT block (bid,date,type,locked)>
+<!ELEMENT bid (#PCDATA)>
+<!ELEMENT date (#PCDATA)>
+<!ELEMENT type (#PCDATA)>
+<!ELEMENT locked (#PCDATA)>
+<!ELEMENT error (#PCDATA)>
+<!ELEMENT debug (#PCDATA)>
+]>
+<eighth>
+  <blocks>
+    <block>
+      <bid>2922</bid>
+      <date>
+        <str>2015-03-06</str>
+        <iso>2015-03-06T00:00:00-05:00</iso>
+        <disp>March 6, 2015</disp>
+      </date>
+      <disp>Friday March 6th, 2015 Block A</disp>
+      <type>A</type>
+      <locked>0</locked>
+      <activity>
+        <aid>999</aid>
+        <name>Z-HAS NOT SELECTED AN ACTIVITY</name>
+        <sponsors/>
+        <rooms/>
+        <description>No description available</description>
+        <restricted>0</restricted>
+        <presign>0</presign>
+        <oneaday>0</oneaday>
+        <bothblocks>0</bothblocks>
+        <sticky>0</sticky>
+        <special>0</special>
+        <calendar>0</calendar>
+        <block>
+          <bid>2922</bid>
+          <date>2015-03-06</date>
+          <block>A</block>
+          <locked>0</locked>
+        </block>
+        <bid>2922</bid>
+        <block_sponsors/>
+        <block_rooms/>
+        <cancelled>0</cancelled>
+        <comment></comment>
+        <advertisement></advertisement>
+        <attendancetaken>0</attendancetaken>
+      </activity>
+    </block>
+    <block>
+      <bid>2923</bid>
+      <date>
+        <str>2015-03-06</str>
+        <iso>2015-03-06T00:00:00-05:00</iso>
+        <disp>March 6, 2015</disp>
+      </date>
+      <disp>Friday March 6th, 2015 Block B</disp>
+      <type>B</type>
+      <locked>0</locked>
+        <!-- ... -->
+    </block>
+    <block>
+      <bid>2918</bid>
+      <date>
+        <str>2015-03-09</str>
+        <iso>2015-03-09T00:00:00-04:00</iso>
+        <disp>March 9, 2015</disp>
+      </date>
+      <disp>Monday March 9th, 2015 Block B</disp>
+      <type>B</type>
+      <locked>0</locked>
+      <activity>
+        <!-- ... -->
+      </activity>
+    </block>
+  </blocks>
+  <error></error>
+  <debug></debug>
+</eighth>
+```
+
+
+
 # News
 The News API provides access news items that are posted on Iodine. It corresponds to the *news* module in Iodine.
 
@@ -297,12 +498,12 @@ The *Post* resource (XML) represents a single news article.
 
 
 ## GET /api/news/show/{id}
-Retrieves a single *Post* with a given ID.
+Retrieves the *Post* with the given ID.
 
 The result is an XML representation of the *Post* inside of a `post` tag. This tag is a child of the root `news` tag.
 
 #### Parameters
-- `id` (required) ID of the news article (ex. `2757`)
+- `id` (required) ID of the requested *Post* (ex. `2757`)
 
 #### Example Result
 ```xml
