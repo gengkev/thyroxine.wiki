@@ -6,6 +6,8 @@ Currently, there is documentation on authentication and the Day Schedule and New
 * [[Authentication|Iodine-API-Documentation#authentication]]
 * [[Day Schedule|Iodine-API-Documentation#day-schedule]]
 * [[News|Iodine-API-Documentation#news]]
+* [[Student Directory|Iodine-API-Documentation#student-directory]]
+
 
 # Authentication
 Authentication is required for most APIs, excluding the Day Schedule API.
@@ -108,6 +110,7 @@ Most of the source code pertaining to this module can be found inside [dayschedu
 ## Block
 The start and end times of a block, or period, inside a certain schedule.
 
+### Properties
 - `num` The position in the schedule (1-indexed). Not always the same as the period number.
 - `name` A human-readable description of the period. May contain `<br>`.
 - `times`
@@ -118,6 +121,7 @@ The start and end times of a block, or period, inside a certain schedule.
 ## Schedule
 The schedule for a single day.
 
+### Properties
 - `dayname` Human-readable date, e.g. "Tuesday, February 3"
 - `summary` Description of the schedule for that day
 - `date`
@@ -260,7 +264,7 @@ Most of the source code pertaining to this module can be found in [news.mod.php5
 ## Post
 The *Post* resource represents a single news article.
 
-#### Properties
+### Properties
 - `id` The ID of the post
 - `title` The post title (occasionally contains HTML)
 - `text` The post body in HTML format (within a CDATA block in XML)
@@ -277,12 +281,12 @@ The *Post* resource represents a single news article.
 ## GET /api/news/show/{id}
 Retrieves a single *Post* with a given ID.
 
+The result is in XML, with a single `post` tag representing the *Post* within a `news` tag.
+
 #### Parameters
 - `id` (required) ID of the news article (ex. `2757`)
 
 #### Example Result
-The result in XML, with a single `post` tag within an overall `news` tag.
-
 ```xml
 <news>
     <post>
@@ -414,3 +418,149 @@ This method is used by the web interface, and is not really a part of the API. H
 
 #### Example Result
 The response is the Iodine news page, the same as the one located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the response, so it should probably be ignored.
+
+
+# Student Directory
+The Student Directory API provides access to information on students and staff at TJ, which is restricted based on each user's privacy settings, and the access privileges of the logged-in user. It also provides information on classes.
+
+**All methods in this API require the user to be signed in to an Iodine account.** Even when signed in, the information available depends on the access privileges of the logged-in user.
+
+## Info
+The Info resource represents information about a student or staff member at TJ. Note that many of these fields will often not be provided, due to access restrictions.
+
+### Properties
+#### Name (LDAP)
+- `sn` Surname/Last name (e.g. `Obama`)
+- `givenname` Given name (e.g. `Barack`)
+- `middlename` Middle name (e.g. `Hussein`)
+- `cn` Common name (e.g. `Barack Obama`)
+- `displayname` Display name (e.g. `Barack Hussein Obama`)
+- `title` Title (e.g. `Mr.`)
+
+#### Identity (LDAP)
+- `objectclass` (e.g. `tjhsstStudent`, `tjhsstTeacher`, ?)
+- `iodineuid` The Iodine username of the user (e.g. `awilliam`)
+- `iodineuidnumber` The Iodine id number of the user, not FCPS ID (e.g. `8889`)
+- `tjhsstStudentId` The FCPS ID of the user: only your own is visible
+- `birthday` The user's birthday (e.g. `19990101`)
+- `graduationyear` The year in which the user will graduate (e.g. `2017`)
+- `gender` The user's gender (e.g. `M`, `F`, ?)
+- `homephone` Home phone number (e.g. `7035555555`)
+
+#### Address (LDAP)
+- `street` Street address (e.g. `1600 Pennsylvania Ave NW`)
+- `l` City (e.g. `Washington`)
+- `st` State (e.g. `DC`)
+- `postalcode` Postal code/zip code (e.g. `20500`)
+
+#### Contact info (Iodine)
+- `mobile` Cell phone number (Iodine)
+
+For the following properties, it is possible to specify multiple values for each field. Normally, each tag contains text. With multiple values, each tag will contain child nodes, which will have tag names equivalent to the regular tag name without the last character. (This was probably intended to strip off an "s".)
+
+Example with single email address:
+```xml
+<mail>example@example.com</mail>
+```
+
+Example with multiple email addresses:
+```xml
+<mail>
+  <mai>example1@example.com</mai>
+  <mai>example2@example.com</mai>
+</mail>
+```
+
+- `mobile` Cell phone number
+- `telephonenumber` Other phone number
+- `mail` Email address
+- `aim`
+- `yahoo`
+- `msn`
+- `icq`
+- `googletalk`
+- `jabber`
+- `xfire`
+- `skype`
+- `webpage`
+
+#### Permissions (Iodine)
+These indicate the user's Iodine privacy settings; that is, what they have chosen to show in the Iodine settings.
+
+- `perm-showaddress-self`
+- `perm-showtelephone-self`
+- `perm-showbirthday-self`
+- `perm-showschedule-self`
+- `perm-showeighth-self`
+- `perm-showmap-self`
+- `perm-showpictures-self`
+- `perm-showlocker-self`
+
+#### Other
+- `locker` Presumably the user's locker number, if one is assigned (default `0`)
+- `eighthoffice-comments` Comments the 8th period office has made about this user ;)
+- `counselor` The Iodine UID of the student's counselor
+
+#### Classes
+All classes are inside the `enrolledclass` tag, which contains more `enrolledclass` tags, which contain text (presumably some sort of an LDAP reference). This text only contains one important property:
+
+Example:
+```xml
+<enrolledclass>
+  <enrolledclass>tjhsstSectionId=740500-01,ou=schedule,dc=tjhsst,dc=edu</enrolledclass>
+  <enrolledclass>tjhsstSectionId=001562-10,ou=schedule,dc=tjhsst,dc=edu</enrolledclass>
+  <!-- and so on -->
+</enrolledclass>
+```
+
+- `tjhsstSectionId` ID of the class section; comprised of the course ID and the section number (e.g. `740500-01`)
+
+## GET /api/studentdirectory/info/{uid}
+Returns the *Info* resource corresponding to a specific user.
+
+The result is in XML, with a single `info` tag representing the *Info* within a `studentdirectory` tag.
+
+#### Parameters
+- `uid` (default: current user) The Iodine UID or UID number of the user to retrieve (e.g. `awilliam`, `8889`)
+
+#### Example Result
+```xml
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE studentdirectory [
+ 
+<!ELEMENT studentdirectory (body,error,debug)>
+<!ELEMENT body (#PCDATA)>
+<!ELEMENT error (#PCDATA)>
+<!ELEMENT debug (#PCDATA)>
+]>
+<studentdirectory>
+  <info>
+    <objectclass>tjhsstStudent</objectclass>
+    <iodineuid>awilliam</iodineuid>
+    <iodineuidnumber>8889</iodineuidnumber>
+    <cn>Angela William</cn>
+    <sn>William</sn>
+    <header>TRUE</header>
+    <givenname>Angela</givenname>
+    <graduationyear>2017</graduationyear>
+    <mail>ahamilto@tjhsst.edu</mail>
+    <style>i3-light</style>
+    <boxcolor>0063ff</boxcolor>
+    <mailentries>-1</mailentries>
+    <perm-showaddress-self>FALSE</perm-showaddress-self>
+    <perm-showtelephone-self>FALSE</perm-showtelephone-self>
+    <perm-showbirthday-self>FALSE</perm-showbirthday-self>
+    <perm-showschedule-self>FALSE</perm-showschedule-self>
+    <perm-showeighth-self>FALSE</perm-showeighth-self>
+    <perm-showmap-self>FALSE</perm-showmap-self>
+    <perm-showpictures-self>FALSE</perm-showpictures-self>
+    <perm-showlocker-self>FALSE</perm-showlocker-self>
+    <startpage>news</startpage>
+    <chrome>TRUE</chrome>
+    <eighthagreement>TRUE</eighthagreement>
+    <allset>1</allset>
+  </info>
+  <error></error>
+  <debug></debug>
+</studentdirectory>
+```
