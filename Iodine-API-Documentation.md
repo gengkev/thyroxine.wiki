@@ -120,18 +120,18 @@ This API does not require authentication.
 Most of the source code pertaining to this module can be found inside [dayschedule.mod.php5](https://github.com/tjcsl/iodine/blob/master/modules/dayschedule/dayschedule.mod.php5).
 
 ## Block
-The start and end times of a block, or period, inside a certain schedule.
+The *Block* resource (JSON) represents a block, or period, inside a certain schedule. It provides the name and start/end times of that block.
 
 ### Properties
-- `num` The position in the schedule (1-indexed). Not always the same as the period number.
-- `name` A human-readable description of the period. May contain `<br>`.
+- `num` The block's position in the schedule (1-indexed)
+- `name` A human-readable description of the period (may contain `<br>`)
 - `times`
   - `start` When the block starts
   - `end` When the block ends
   - `times` The start and end times in a human-readable form.
-            
+
 ## Schedule
-The bell schedule for a single day.
+The *Schedule* resource (JSON) represents the bell schedule on a single day, consisting of multiple *Block* resources.
 
 ### Properties
 - `dayname` Human-readable date, e.g. "Tuesday, February 3"
@@ -280,7 +280,7 @@ If authentication is not available, you may also choose to examine the [RSS feed
 Most of the source code pertaining to this module can be found in [news.mod.php5](https://github.com/tjcsl/iodine/blob/master/modules/news/news.mod.php5) and [newsitem.class.php5](https://github.com/tjcsl/iodine/blob/master/modules/news/newsitem.class.php5).
 
 ## Post
-The *Post* resource represents a single news article.
+The *Post* resource (XML) represents a single news article.
 
 ### Properties
 - `id` The ID of the post
@@ -436,7 +436,7 @@ The Student Directory API provides access to information on students and staff a
 **All methods in this API require the user to be signed in to an Iodine account.** Even when signed in, the information available depends on the access privileges of the logged-in user.
 
 ## Info
-The *Info* resource represents information about a student or staff member at TJ. Note that many of these fields will often not be provided, due to access restrictions.
+The *Info* resource (XML) represents information about a student or staff member at TJ. Note that many of these fields will often not be provided, due to access restrictions.
 
 ### Properties
 #### Name (LDAP)
@@ -493,19 +493,16 @@ Example:
   - `xfire`
   - `skype`
 
-#### Permissions (Iodine)
-These indicate the user's Iodine privacy settings; that is, what they have chosen to show in the Iodine settings.
-
-- `perm-showaddress-self`
-- `perm-showtelephone-self`
-- `perm-showbirthday-self`
-- `perm-showschedule-self`
-- `perm-showeighth-self`
-- `perm-showmap-self`
-- `perm-showpictures-self`
-- `perm-showlocker-self`
-
 #### Other
+- Permissions: indicate the user's privacy settings on Iodine; that is, what they have chosen to show to other users (`TRUE` or `FALSE`)
+  - `perm-showaddress-self`
+  - `perm-showtelephone-self`
+  - `perm-showbirthday-self`
+  - `perm-showschedule-self`
+  - `perm-showeighth-self`
+  - `perm-showmap-self`
+  - `perm-showpictures-self`
+  - `perm-showlocker-self`
 - `locker` Presumably the user's locker number, if one is assigned (default `0`)
 - `eighthoffice-comments` Comments the 8th period office has made about this user ;)
 - `counselor` The Iodine UID of the student's counselor
