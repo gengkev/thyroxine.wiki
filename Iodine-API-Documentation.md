@@ -452,35 +452,34 @@ The Info resource represents information about a student or staff member at TJ. 
 - `postalcode` Postal code/zip code (e.g. `20500`)
 
 #### Contact info (Iodine)
-- `mobile` Cell phone number (Iodine)
+- `mobile` Cell phone number
 
 For the following properties, it is possible to specify multiple values for each field. Normally, each tag contains text. With multiple values, each tag will contain child nodes, which will have tag names equivalent to the regular tag name without the last character. (This was probably intended to strip off an "s".)
 
-Example with single email address:
+Example:
 ```xml
+<!-- Single email address -->
 <mail>example@example.com</mail>
-```
 
-Example with multiple email addresses:
-```xml
+<!-- Multiple email addresses -->
 <mail>
   <mai>example1@example.com</mai>
   <mai>example2@example.com</mai>
 </mail>
 ```
 
-- `mobile` Cell phone number
 - `telephonenumber` Other phone number
 - `mail` Email address
-- `aim`
-- `yahoo`
-- `msn`
-- `icq`
-- `googletalk`
-- `jabber`
-- `xfire`
-- `skype`
-- `webpage`
+- `webpage` Webpage
+- Usernames for messaging services:
+  - `aim`
+  - `yahoo`
+  - `msn`
+  - `icq`
+  - `googletalk`
+  - `jabber`
+  - `xfire`
+  - `skype`
 
 #### Permissions (Iodine)
 These indicate the user's Iodine privacy settings; that is, what they have chosen to show in the Iodine settings.
@@ -500,7 +499,7 @@ These indicate the user's Iodine privacy settings; that is, what they have chose
 - `counselor` The Iodine UID of the student's counselor
 
 #### Classes
-All classes are inside the `enrolledclass` tag, which contains more `enrolledclass` tags, which contain text (presumably some sort of an LDAP reference). This text only contains one important property:
+All classes are inside the `enrolledclass` tag, which contains more `enrolledclass` tags, which contain comma-separated name/value pairs (presumably some sort of an LDAP reference). The only important one is `tjhsstSectionId`.
 
 Example:
 ```xml
