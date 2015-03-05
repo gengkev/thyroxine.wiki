@@ -7,7 +7,7 @@ Authentication is required for most APIs, excluding the Day Schedule API.
 
 To remain logged in, you must handle cookies yourself. You must retain the PHPSESSID cookie, and optionally the IODINE_PASS_VECTOR cookie.
 
-Most of the source code pertaining to standard authentication can be found in [auth.class.php5](https://github.com/tjcsl/iodine/blob/master/modules/auth/auth.class.php5).
+Most of the source code pertaining to authentication can be found in [auth.class.php5](https://github.com/tjcsl/iodine/blob/master/modules/auth/auth.class.php5).
 
 ## Login (POST /api/)
 To authenticate, submit a POST request to any URL while logged out. Login successes will always return a status of `302 Found`, redirecting to the originally requested page.
@@ -83,7 +83,7 @@ Body:
 </auth>
 ```
 
-## GET /logout (logout)
+## Logout (GET /logout)
 
 #### Example Result
 ```
@@ -95,6 +95,8 @@ Location: https://iodine.tjhsst.edu/
 The Day Schedule API provides the bell schedule at TJHSST for every day. It's mostly accurate and works best with dates in the recent past or future. Iodine pulls this data from the official TJ calendar. It corresponds with the *dayschedule* module in Iodine.
 
 This API does not require authentication.
+
+Most of the source code pertaining to this module can be found inside [dayschedule.mod.php5](https://github.com/tjcsl/iodine/blob/master/modules/dayschedule/dayschedule.mod.php5).
 
 ## Block
 The start and end times of a block, or period, inside a certain schedule.
@@ -243,6 +245,8 @@ Map of each day to its corresponding *Schedule*. Only the first two blocks of ea
 The News API provides access news items that are posted on Iodine. It corresponds to the *news* module in Iodine.
 
 **All methods in this API require the user to be signed in to an Iodine account.**
+
+Most of the source code pertaining to this module can be found in [news.mod.php5](https://github.com/tjcsl/iodine/blob/master/modules/news/news.mod.php5) and [newsitem.class.php5](https://github.com/tjcsl/iodine/blob/master/modules/news/newsitem.class.php5).
 
 ## Post
 The *Post* resource represents a single news article.
