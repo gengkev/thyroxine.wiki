@@ -7,16 +7,21 @@ Authentication is required for most APIs, excluding the Day Schedule API.
 
 To remain logged in, you must handle cookies yourself. You must retain the PHPSESSID cookie, and optionally the IODINE_PASS_VECTOR cookie.
 
-## Login (POST /api/)
-To authenticate, submit a POST request to any URL while logged out. If that URL begins with `/api/`, login failures return a parseable XML representation of the failure.
+Most of the source code pertaining to standard authentication can be found in [auth.class.php5](https://github.com/tjcsl/iodine/blob/master/modules/auth/auth.class.php5).
 
-When a login fails, a parameter `id` is returned inside the `auth` and `error` tags. Its values are explained below. The explanations that are displayed using the standard login form can be found by examining [its source code](https://github.com/tjcsl/iodine/blob/master/templates/login/login.tpl). More information can also be found by examining [the login code](https://github.com/tjcsl/iodine/blob/master/modules/auth/auth.class.php5).
+## Login (POST /api/)
+To authenticate, submit a POST request to any URL while logged out. Login successes will always return a status of `302 Found`, redirecting to the originally requested page.
+
+Normally, login failures will return the login page with an error code. However, if the URL begins with `/api/`, the server returns a parseable XML representation of the failure, with a status of `200 OK`. A parameter `id` is returned inside the `auth` and `error` tags, whose values are summarized below. 
+
 - 0: unknown
 - 1: bad_password
 - 2: not_in_database
 - 3: bad_username
 - 4: tj_email_suffix
 - 5: not_yet_active
+
+The normal user interface displays more detailed explanations when a login failure occurs. To see them, examine the source code of [the login form](https://github.com/tjcsl/iodine/blob/master/templates/login/login.tpl#L65), where the errors are displayed.
 
 #### Parameters
 - `login_username` (ex. `awilliam`)
@@ -35,6 +40,8 @@ login_username=awilliam&login_password=password
 ```
 
 #### Example Result (success)
+It isn't really clear why there is HTML returned when login succeeds, but there is. It can be ignored. Instead you may want to make sure the status code of the response is 302 Found.
+
 Headers:
 ```
 302 Found
@@ -76,7 +83,7 @@ Body:
 </auth>
 ```
 
-## Logout (GET /logout)
+## GET /logout (logout)
 
 #### Example Result
 ```
