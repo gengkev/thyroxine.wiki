@@ -1,10 +1,22 @@
 This is an attempt to document the unofficial API of Iodine. Note that this documentation is also unofficial, that is, not sanctioned by anyone. All paths are relative to https://iodine.tjhsst.edu/.
 
+Currently, there is documentation on authentication and the Day Schedule and News APIs. There are also the Eighth and Student Info APIs, which are not yet documented.
+
 # Authentication
-Really the only way to authenticate is by submitting a POST request as if it were sent from the standard login form. Cookie handling is up to you.
+Authentication is required for most APIs, excluding the Day Schedule API.
+
+To remain logged in, you must handle cookies yourself. You must retain the PHPSESSID cookie, and optionally the IODINE_PASS_VECTOR cookie.
 
 ## Login (POST /api/)
-To remain logged in, you must retain at the PHPSESSID cookie, and optionally the IODINE_PASS_VECTOR cookie.
+To authenticate, submit a POST request to any URL while logged out. If that URL begins with `/api/`, login failures return a parseable XML representation of the failure.
+
+When a login fails, a parameter `id` is returned inside the `auth` and `error` tags. Its values are explained below. The explanations that are displayed using the standard login form can be found by examining [its source code](https://github.com/tjcsl/iodine/blob/master/templates/login/login.tpl). More information can also be found by examining [the login code](https://github.com/tjcsl/iodine/blob/master/modules/auth/auth.class.php5).
+- 0: unknown
+- 1: bad_password
+- 2: not_in_database
+- 3: bad_username
+- 4: tj_email_suffix
+- 5: not_yet_active
 
 #### Parameters
 - `login_username` (ex. `awilliam`)
@@ -22,8 +34,7 @@ Body:
 login_username=awilliam&login_password=password
 ```
 
-#### Example Result
-##### Success
+#### Example Result (success)
 Headers:
 ```
 302 Found
@@ -43,7 +54,8 @@ Body:
 </script>
 <script type="text/javascript" src="https://iodine.tjhsst.edu/www/js/debug.js"></script>undefined</body>undefined</html>
 ```
-##### Failure
+
+##### Example Result (failure)
 Headers:
 ```
 200 OK
