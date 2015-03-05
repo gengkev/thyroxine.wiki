@@ -1,0 +1,343 @@
+This is an attempt to document the unofficial API of Iodine. Note that this documentation is also unofficial, that is, not sanctioned by anyone. All paths are relative to https://iodine.tjhsst.edu/.
+
+# Authentication
+Really the only way to authenticate is by submitting a POST request as if it were sent from the standard login form. Cookie handling is up to you.
+
+## Login (POST /api/)
+To remain logged in, you must retain at the PHPSESSID cookie, and optionally the IODINE_PASS_VECTOR cookie.
+
+#### Parameters
+- `login_username` (ex. `awilliam`)
+- `login_password` (ex. `password`)
+
+#### Example Request
+Headers:
+```
+POST /api/
+Content-Type: application/x-www-form-urlencoded
+...
+```
+Body:
+```
+login_username=awilliam&login_password=password
+```
+
+#### Example Result
+##### Success
+Headers:
+```
+302 Found
+Content-Type: text/html
+Location: <same as request URL>
+Set-Cookie: IODINE_PASS_VECTOR=<encrypted password>; path=/; domain=iodine.tjhsst.edu
+Set-Cookie: PHPSESSID=<new session id>; path=/; secure
+...
+```
+Body:
+```html
+<script type="text/javascript" src="https://iodine.tjhsst.edu/www/js/cookie.js"></script>
+<script type="text/javascript" src="https://iodine.tjhsst.edu/www/js/genresize.js"></script>
+<script type="text/javascript" src="https://iodine.tjhsst.edu/www/js/ieemu.js"></script>
+<script type="text/javascript">
+	var default_width = '70%';
+</script>
+<script type="text/javascript" src="https://iodine.tjhsst.edu/www/js/debug.js"></script>undefined</body>undefined</html>
+```
+##### Failure
+Headers:
+```
+200 OK
+Content-Type: application/xml
+...
+```
+Body:
+```xml
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<auth>
+  <error>
+    <success>false</success>
+    <loginerror/>
+    <id>1</id>
+    <message>Login failed.</message>
+    <login_base_url>https://iodine.tjhsst.edu/</login_base_url>
+  </error>
+</auth>
+```
+
+## Logout (GET /logout)
+
+#### Example Result
+```
+302 Found
+Location: https://iodine.tjhsst.edu/
+```
+
+# DaySchedule
+The Day Schedule API provides the bell schedule at TJHSST for every day. It's mostly accurate and works best with dates in the recent past or future. Iodine pulls this data from the official TJ calendar. It corresponds with the *dayschedule* module in Iodine.
+
+This API does not require authentication.
+
+## Block
+The start and end times of a block, or period, inside a certain schedule.
+
+- `num` The position in the schedule (1-indexed). Not always the same as the period number.
+- `name` A human-readable description of the period. May contain `<br>`.
+- `times`
+  - `start` When the block starts
+  - `end` When the block ends
+  - `times` The start and end times in a human-readable form.
+            
+## Schedule
+The schedule for a single day.
+
+- `dayname` Human-readable date, e.g. "Tuesday, February 3"
+- `summary` Description of the schedule for that day
+- `date`
+  - `today` The date of the retrieved schedule (ex. `20150203`)
+  - `yesterday` (ex. `20150202`)
+  - `tomorrow` (ex. `20150204`)
+- `schedule` An array of Block objects.
+
+
+### GET /ajax/dayschedule/json{?date}
+Returns the *Schedule* for a specific date.
+
+#### Parameters
+- `date` (required) Date for which the schedule should be retrieved
+
+#### Example Result
+A *Schedule* resource. Only the first two blocks are listed here.
+```json
+{  
+    "dayname": "Tuesday, February 3",
+    "summary": "Modified Blue Day with AMC",
+    "date": {
+        "tomorrow": "20150204",
+        "yesterday": "20150202",
+        "today": "20150203"
+    },
+    "schedule": {  
+        "date": "20150203",
+        "period": [
+            {
+                "num": 1,
+                "name": "AMC Test\/<br>Study Hall",
+                "times": {  
+                    "start": "8:30",
+                    "end": "10:00",
+                    "times": "8:30 - 10:00"
+                }
+            },
+            {  
+                "num": 2,
+                "name": "Period 1",
+                "times": {  
+                    "start": "10:10",
+                    "end": "11:20",
+                    "times": "10:10 - 11:20"
+                }
+            }
+        ]
+    }
+}
+```
+
+## GET /ajax/dayschedule/json_exp{?start,end}
+Returns a collection of *Schedule* objects in dates ranging from *start* to *end*.
+
+#### Parameters
+- `start` Start date to retrieve schedules from (ex. `20150203`)
+- `end` End date to retrieve schedules up to (ex. `20150205`)
+
+#### Example Result
+Map of each day to its corresponding *Schedule*. Only the first two blocks of each day are listed here.
+```json
+{  
+    "20150203": {  
+        "dayname": "Tuesday, February 3",
+        "summary": "Modified Blue Day with AMC",
+        "date": {  
+            "tomorrow": "20150204",
+            "yesterday": "20150202",
+            "today": "20150203"
+        },
+        "schedule": {  
+            "date": "20150203",
+            "period": [  
+                {  
+                    "num": 1,
+                    "name": "AMC Test\/<br>Study Hall",
+                    "times": {  
+                        "start": "8:30",
+                        "end": "10:00",
+                        "times": "8:30 - 10:00"
+                    }
+                },
+                {  
+                    "num": 2,
+                    "name": "Period 1",
+                    "times": {  
+                        "start": "10:10",
+                        "end": "11:20",
+                        "times": "10:10 - 11:20"
+                    }
+                }
+            ]
+        }
+    },
+    "20150204": {  
+        "dayname": "Wednesday, February 4",
+        "summary": "Red Day",
+        "date": {  
+            "tomorrow": "20150205",
+            "yesterday": "20150203",
+            "today": "20150204"
+        },
+        "schedule": {  
+            "date": "20150204",
+            "period": [  
+                {  
+                    "num": 1,
+                    "name": "Period 5",
+                    "times": {  
+                        "start": "8:30",
+                        "end": "10:05",
+                        "times": "8:30 - 10:05"
+                    }
+                },
+                {  
+                    "num": 2,
+                    "name": "Period 6",
+                    "times": {  
+                        "start": "10:15",
+                        "end": "11:45",
+                        "times": "10:15 - 11:45"
+                    }
+                }
+            ]
+        }
+    }
+}
+```
+
+# News
+The News API provides access news items that are posted on Iodine. It corresponds to the *news* module in Iodine.
+
+**All methods in this API require the user to be signed in to an Iodine account.**
+
+## Post
+The *Post* resource represents a single news article.
+
+#### Properties
+- `id` The ID of the post
+- `title` The post title. Occasionally contains HTML.
+- `text` The post body in HTML format. (Within a CDATA block in XML.)
+- `posted` The time at which the post was originally posted (ex. `2015-01-27 15:24:36`)
+- `expire` The time at which the post will expire and no longer be visible
+- `visible` Whether the post is visible (`0` or `1`)
+- `public` Whether the post should be posted publicly, for example on Twitter (`0` or `1`) 
+- `groups` The groups that can view the news article
+- `likedcount` How many users have liked this post
+- `liked` Whether the current user has liked this post (`0` or `1`)
+- `read` Whether the current user has marked the article as read (`0` or `1`)
+
+
+## GET /api/news/show/{id}
+Retrieves a single *Post* with a given ID.
+
+#### Parameters
+- `id` ID of the news article (ex. `2757`)
+
+#### Example Result
+The result in XML, with a single `post` tag within an overall `news` tag.
+
+```xml
+<news>
+    <post>
+        <read>0</read>
+        <posted>2015-01-27 15:24:36</posted>
+        <expire>3000-01-01 00:00:00</expire>
+        <visible>1</visible>
+        <public>1</public>
+        <groups>
+            <group>
+                <gid>1</gid>
+                <name>all</name>
+            </group>
+        </groups>
+        <id>2757</id>
+        <title>Adding Value - Leadership Lunch</title>
+        <text>
+            <![CDATA[
+                You don't follow a leader unless they add value to your life?  Why? <div><br /></div><div>Join our Leadership Lunch discussion in T24 tomorrow at 11:40am.</div><div><br /></div><div>#leadnow</div>
+            ]]>
+        </text>
+        <liked>0</liked>
+        <likecount>1</likecount>
+    </post>
+    <error/>
+    <debug/>
+</news>
+```
+
+## GET /api/news/list{?start,end}
+Returns a list of *Post* resources between two positions in the overall feed. Only articles that have not yet expired are listed.
+
+#### Parameters
+The articles' positions are sorted by time, with the most recent article having position 0.
+- `start` Start position (default `0`)
+- `end` End position (default `10`)
+
+#### Example Result
+The result in XML, with multiple `post` tags within an overall `news` tag.
+
+```xml
+<news>
+    <post>
+        <read>0</read>
+        <posted>2015-01-27 15:28:18</posted>
+        <expire>3000-01-01 00:00:00</expire>
+        <visible>1</visible>
+        <public>1</public>
+        <groups>
+            <group>
+                <gid>1</gid>
+                <name>all</name>
+            </group>
+        </groups>
+        <id>2758</id>
+        <title>Field Trip Thursday?</title>
+        <text>
+            <![CDATA[
+                <p class="MsoNormal"><span style="font-size:11pt;font-family:Calibri, 'sans-serif';color:#1F497D;">Students taking a field trip on Thursday, January 29, should report to their 4<sup>th</sup> period teacher during 8<sup>th</sup> period on January 28 to take the make-up exam missed on January 27.  Do not report to the regularly scheduled 8<sup>th</sup> period unless you plan to be in attendance all day on January 29 or do not have a 4<sup>th</sup> period exam.</span></p><p></p>
+            ]]>
+        </text>
+        <liked>0</liked>
+        <likecount>0</likecount>
+    </post>
+    <post>
+        <read>0</read>
+        <posted>2015-01-27 15:24:36</posted>
+        <expire>3000-01-01 00:00:00</expire>
+        <visible>1</visible>
+        <public>1</public>
+        <groups>
+            <group>
+                <gid>1</gid>
+                <name>all</name>
+            </group>
+        </groups>
+        <id>2757</id>
+        <title>Adding Value - Leadership Lunch</title>
+        <text>
+            <![CDATA[
+                You don't follow a leader unless they add value to your life?  Why? <div><br /></div><div>Join our Leadership Lunch discussion in T24 tomorrow at 11:40am.</div><div><br /></div><div>#leadnow</div>
+            ]]>
+        </text>
+        <liked>0</liked>
+        <likecount>1</likecount>
+    </post>
+    <error/>
+    <debug/>
+</news>
+```
