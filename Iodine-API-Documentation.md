@@ -187,14 +187,17 @@ A *Schedule* resource. Only the first two blocks are listed here.
 ```
 
 ## GET /ajax/dayschedule/json_exp{?start,end}
-Returns a collection of *Schedule* objects in dates ranging from *start* to *end*.
+Returns a collection of *Schedule* resources representing the dates ranging from *start* to *end*. 
+
+The collection is in form of a map of each day to its corresponding *Schedule* resource.
 
 #### Parameters
 - `start` (required) Start date to retrieve schedules from (ex. `20150203`)
 - `end` (required) End date to retrieve schedules up to (ex. `20150205`)
 
 #### Example Result
-Map of each day to its corresponding *Schedule*. Only the first two blocks of each day are listed here.
+Only the first two blocks of each day are listed here.
+
 ```json
 {  
     "20150203": {  
@@ -331,15 +334,18 @@ The result is in XML, with a single `post` tag representing the *Post* within a 
 ## GET /api/news/list{?start,end}
 Returns a list of *Post* resources between two positions in the overall feed.
 
-Only articles that have not yet expired are listed. (It is not clear how to obtain expired articles, except by examining the RSS feed, guessing ID numbers, or parsing [/news/all](https://iodine.tjhsst.edu/news/all).) However, articles marked as read are still returned.
+Posts that are expired are not listed. Additionally, if the logged-in user is not in any of the posts' groups, the post will not be listed. However, articles marked as read are still returned.
+
+(The best way to obtain all posts may be to parse ID numbers from [/cliodine/news/archived/](https://iodine.tjhsst.edu/cliodine/news/archived/).)
+
+The result in XML, with multiple `post` tags within an overall `news` tag.
 
 #### Parameters
-The articles' positions are sorted by time, with the most recent article having position 0.
+The posts' positions are sorted by time, with the most recent post having position 0.
 - `start` (default `0`) Start position in feed
 - `end` (default `10`) End position in feed
 
 #### Example Result
-The result in XML, with multiple `post` tags within an overall `news` tag.
 
 ```xml
 <news>
@@ -395,41 +401,30 @@ The result in XML, with multiple `post` tags within an overall `news` tag.
 ## GET /news/like/{id}
 Either "likes" or "unlikes" a *Post*, modifying the `liked` attribute of the *Post* for the logged-in user. The action that occurs is determined by the current state. For example, if `liked` is currently `0`, this will change it to `1`, and vice versa.
 
-This method is used by the web interface, and is not really a part of the API. However, it may be useful to interact with this module. The request method used by the web interface is GET, although this violates best practice.
-
 The effects of this method appear to be fairly inconsistent, based on basic tests with the web interface. In addition, this method is inherently subject to race conditions. **Do not rely upon its results.**
+
+The response is the Iodine news page, located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the response, so it should probably be ignored.
 
 #### Parameters
 - `id` (required) The id representing the *Post* to like or unlike
-
-#### Example Result
-The response is the Iodine news page, the same as the one located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the response, so it should probably be ignored.
-
-In addition, as noted above, the response may be inconsistent with the action that was just performed.
 
 
 ## GET /news/read/{id}
 Marks a *Post* as read, setting the `read` attribute of the *Post* to `1` for the logged-in user.
 
-This method is used by the web interface, and is not really a part of the API. However, it may be useful to interact with this module. The request method used by the web interface is GET, although this violates best practice.
+The response is the Iodine news page, located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the response, so it should probably be ignored.
 
 #### Parameters
 - `id` (required) The id representing the *Post* to mark as read
-
-#### Example Result
-The response is the Iodine news page, the same as the one located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the response, so it should probably be ignored.
 
 
 ## GET /news/unread/{id}
 Marks a *Post* as unread, setting the `read` attribute of the *Post* to `0` for the logged-in user.
 
-This method is used by the web interface, and is not really a part of the API. However, it may be useful to interact with this module. The request method used by the web interface is GET, although this violates best practice.
+The response is the Iodine news page, located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the response, so it should probably be ignored.
 
 #### Parameters
 - `id` (required) The id representing the *Post* to mark as unread
-
-#### Example Result
-The response is the Iodine news page, the same as the one located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the response, so it should probably be ignored.
 
 
 # Student Directory
