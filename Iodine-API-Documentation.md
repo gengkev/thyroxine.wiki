@@ -1,13 +1,11 @@
 This is an attempt to document the unofficial API of Iodine. Note that this documentation is also unofficial, that is, not sanctioned by anyone. All paths are relative to https://iodine.tjhsst.edu/.
 
-Currently, there is documentation on authentication and the Day Schedule and News APIs. There are also the Eighth and Student Info APIs, which have not yet been documented.
-
 # Table of Contents
 * [[Authentication|Iodine-API-Documentation#authentication]]
 * [[Day Schedule|Iodine-API-Documentation#day-schedule]]
+* Eighth
 * [[News|Iodine-API-Documentation#news]]
 * [[Student Directory|Iodine-API-Documentation#student-directory]]
-
 
 # Authentication
 Authentication is required for most APIs, excluding the Day Schedule API.
