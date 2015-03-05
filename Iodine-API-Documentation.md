@@ -131,7 +131,7 @@ The start and end times of a block, or period, inside a certain schedule.
   - `times` The start and end times in a human-readable form.
             
 ## Schedule
-The schedule for a single day.
+The bell schedule for a single day.
 
 ### Properties
 - `dayname` Human-readable date, e.g. "Tuesday, February 3"
@@ -144,13 +144,16 @@ The schedule for a single day.
 
 
 ### GET /ajax/dayschedule/json{?date}
-Returns the *Schedule* for a specific date.
+Returns the *Schedule* resource for a specific date.
+
+The result is a JSON object representation of the *Schedule* resource.
 
 #### Parameters
 - `date` (required) Date for which the schedule should be retrieved
 
 #### Example Result
-A *Schedule* resource. Only the first two blocks are listed here.
+Note that only the first two blocks are listed here.
+
 ```json
 {  
     "dayname": "Tuesday, February 3",
@@ -189,14 +192,14 @@ A *Schedule* resource. Only the first two blocks are listed here.
 ## GET /ajax/dayschedule/json_exp{?start,end}
 Returns a collection of *Schedule* resources representing the dates ranging from *start* to *end*. 
 
-The collection is in form of a map of each day to its corresponding *Schedule* resource.
+The result is a JSON map of each day to its corresponding *Schedule* resource, which is also represented as a JSON object.
 
 #### Parameters
 - `start` (required) Start date to retrieve schedules from (ex. `20150203`)
 - `end` (required) End date to retrieve schedules up to (ex. `20150205`)
 
 #### Example Result
-Only the first two blocks of each day are listed here.
+Note that only the first two blocks of each day are listed here.
 
 ```json
 {  
@@ -296,7 +299,7 @@ The *Post* resource represents a single news article.
 ## GET /api/news/show/{id}
 Retrieves a single *Post* with a given ID.
 
-The result is in XML, with a single `post` tag representing the *Post* within a `news` tag.
+The result is an XML representation of the *Post* inside of a `post` tag. This tag is a child of the root `news` tag.
 
 #### Parameters
 - `id` (required) ID of the news article (ex. `2757`)
@@ -338,7 +341,7 @@ Posts that are expired are not listed. Additionally, if the logged-in user is no
 
 (The best way to obtain all posts may be to parse ID numbers from [/cliodine/news/archived/](https://iodine.tjhsst.edu/cliodine/news/archived/).)
 
-The result in XML, with multiple `post` tags within an overall `news` tag.
+The result is an XML representation of each *Post*, each of which is inside a `post` tag. All of them are children of the root `news` tag.
 
 #### Parameters
 The posts' positions are sorted by time, with the most recent post having position 0.
@@ -403,7 +406,7 @@ Either "likes" or "unlikes" a *Post*, modifying the `liked` attribute of the *Po
 
 The effects of this method appear to be fairly inconsistent, based on basic tests with the web interface. In addition, this method is inherently subject to race conditions. **Do not rely upon its results.**
 
-The response is the Iodine news page, located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the response, so it should probably be ignored.
+The result is the Iodine news page, located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the result, so it should be ignored.
 
 #### Parameters
 - `id` (required) The id representing the *Post* to like or unlike
@@ -412,7 +415,7 @@ The response is the Iodine news page, located at [/news](https://iodine.tjhsst.e
 ## GET /news/read/{id}
 Marks a *Post* as read, setting the `read` attribute of the *Post* to `1` for the logged-in user.
 
-The response is the Iodine news page, located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the response, so it should probably be ignored.
+The result is the Iodine news page, located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the result, so it should be ignored.
 
 #### Parameters
 - `id` (required) The id representing the *Post* to mark as read
@@ -421,7 +424,7 @@ The response is the Iodine news page, located at [/news](https://iodine.tjhsst.e
 ## GET /news/unread/{id}
 Marks a *Post* as unread, setting the `read` attribute of the *Post* to `0` for the logged-in user.
 
-The response is the Iodine news page, located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the response, so it should probably be ignored.
+The result is the Iodine news page, located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the result, so it should be ignored.
 
 #### Parameters
 - `id` (required) The id representing the *Post* to mark as unread
@@ -433,7 +436,7 @@ The Student Directory API provides access to information on students and staff a
 **All methods in this API require the user to be signed in to an Iodine account.** Even when signed in, the information available depends on the access privileges of the logged-in user.
 
 ## Info
-The Info resource represents information about a student or staff member at TJ. Note that many of these fields will often not be provided, due to access restrictions.
+The *Info* resource represents information about a student or staff member at TJ. Note that many of these fields will often not be provided, due to access restrictions.
 
 ### Properties
 #### Name (LDAP)
@@ -524,7 +527,7 @@ Example:
 ## GET /api/studentdirectory/info/{uid}
 Returns the *Info* resource corresponding to a specific user.
 
-The result is in XML, with a single `info` tag representing the *Info* within a `studentdirectory` tag.
+The result is an XML representation of the *Info* resource inside of an `info` tag. This tag is a child of the root `studentdirectory` tag.
 
 #### Parameters
 - `uid` (default: current user) The Iodine UID or UID number of the user to retrieve (e.g. `awilliam`, `8889`)
