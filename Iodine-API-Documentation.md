@@ -2,10 +2,24 @@ This is an attempt to document the unofficial API of Iodine. Note that this docu
 
 # Table of Contents
 * [[Authentication|Iodine-API-Documentation#authentication]]
+  * [[Login (POST /api/)|Iodine-API-Documentation#login-post-api]]
+  * [[Logout (GET /logout)|Iodine-API-Documentation#logout-get-logout]]
 * [[Day Schedule|Iodine-API-Documentation#day-schedule]]
+  * [[Block|Iodine-API-Documentation#block]]
+  * [[Schedule|Iodine-API-Documentation#schedule]]
+  * [[GET /ajax/dayschedule/json{?date}|Iodine-API-Documentation#get-ajaxdayschedulejsondate]]
+  * [[GET /ajax/dayschedule/json_exp{?start,end}|Iodine-API-Documentation#get-ajaxdayschedulejson_expstartend]]
 * Eighth
 * [[News|Iodine-API-Documentation#news]]
+  * [[Post|Iodine-API-Documentation#post]]
+  * [[GET /api/news/show/{id}|Iodine-API-Documentation#get-apinewsshowid]]
+  * [[GET /api/news/list{?start,end}|Iodine-API-Documentation#get-apinewsliststartend]]
+  * [[GET /news/like/{id}|Iodine-API-Documentation#get-newslikeid]]
+  * [[GET /news/read/{id}|Iodine-API-Documentation#get-newsreadid]]
+  * [[GET /news/unread/{id}|Iodine-API-Documentation#get-newsunreadid]]
 * [[Student Directory|Iodine-API-Documentation#student-directory]]
+  * [[Info|Iodine-API-Documentation#info]]
+  * [[GET /api/studentdirectory/info/{uid}|Iodine-API-Documentation#get-apistudentdirectoryinfouid]]
 
 # Authentication
 Authentication is required for most APIs, excluding the Day Schedule API.
@@ -126,7 +140,7 @@ The schedule for a single day.
   - `today` The date of the retrieved schedule (ex. `20150203`)
   - `yesterday` (ex. `20150202`)
   - `tomorrow` (ex. `20150204`)
-- `schedule` An array of Block objects.
+- `schedule` An array of Block resources.
 
 
 ### GET /ajax/dayschedule/json{?date}
