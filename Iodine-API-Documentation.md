@@ -257,8 +257,8 @@ The *Post* resource represents a single news article.
 
 #### Properties
 - `id` The ID of the post
-- `title` The post title. Occasionally contains HTML.
-- `text` The post body in HTML format. (Within a CDATA block in XML.)
+- `title` The post title (occasionally contains HTML)
+- `text` The post body in HTML format (within a CDATA block in XML)
 - `posted` The time at which the post was originally posted (ex. `2015-01-27 15:24:36`)
 - `expire` The time at which the post will expire and no longer be visible
 - `visible` Whether the post is visible (`0` or `1`)
@@ -310,7 +310,7 @@ The result in XML, with a single `post` tag within an overall `news` tag.
 ## GET /api/news/list{?start,end}
 Returns a list of *Post* resources between two positions in the overall feed.
 
-Only articles that have not yet expired are listed. (It is not clear how to obtain expired articles, except by examining the RSS feed, guessing ID numbers, or parsing [/news/all](https://iodine.tjhsst.edu/news/all).)
+Only articles that have not yet expired are listed. (It is not clear how to obtain expired articles, except by examining the RSS feed, guessing ID numbers, or parsing [/news/all](https://iodine.tjhsst.edu/news/all).) However, articles marked as read are still returned.
 
 #### Parameters
 The articles' positions are sorted by time, with the most recent article having position 0.
@@ -370,3 +370,42 @@ The result in XML, with multiple `post` tags within an overall `news` tag.
     <debug/>
 </news>
 ```
+
+## GET /news/like/{id}
+Either "likes" or "unlikes" a *Post*, modifying the `liked` attribute of the *Post* for the logged-in user. The action that occurs is determined by the current state. For example, if `liked` is currently `0`, this will change it to `1`, and vice versa.
+
+This method is used by the web interface, and is not really a part of the API. However, it may be useful to interact with this module. The request method used by the web interface is GET, although this violates best practice.
+
+The effects of this method appear to be fairly inconsistent, based on basic tests with the web interface. In addition, this method is inherently subject to race conditions. **Do not rely upon its results.**
+
+#### Parameters
+- `id` (required) The id representing the *Post* to like or unlike
+
+#### Example Result
+The response is the Iodine news page, the same as the one located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the response, so it should probably be ignored.
+
+In addition, as noted above, the response may be inconsistent with the action that was just performed.
+
+
+## GET /news/read/{id}
+Marks a *Post* as read, setting the `read` attribute of the *Post* to `1` for the logged-in user.
+
+This method is used by the web interface, and is not really a part of the API. However, it may be useful to interact with this module. The request method used by the web interface is GET, although this violates best practice.
+
+#### Parameters
+- `id` (required) The id representing the *Post* to mark as read
+
+#### Example Result
+The response is the Iodine news page, the same as the one located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the response, so it should probably be ignored.
+
+
+## GET /news/unread/{id}
+Marks a *Post* as unread, setting the `read` attribute of the *Post* to `0` for the logged-in user.
+
+This method is used by the web interface, and is not really a part of the API. However, it may be useful to interact with this module. The request method used by the web interface is GET, although this violates best practice.
+
+#### Parameters
+- `id` (required) The id representing the *Post* to mark as unread
+
+#### Example Result
+The response is the Iodine news page, the same as the one located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the response, so it should probably be ignored.
