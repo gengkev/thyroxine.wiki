@@ -24,8 +24,10 @@ Normally, login failures will return the login page with an error code. However,
 The normal user interface displays more detailed explanations when a login failure occurs. To see them, examine the source code of [the login form](https://github.com/tjcsl/iodine/blob/master/templates/login/login.tpl#L65), where the errors are displayed.
 
 #### Parameters
-- `login_username` (ex. `awilliam`)
-- `login_password` (ex. `password`)
+These are sent in the POST body of the request with content type `application/x-www-form-urlencoded`.
+
+- `login_username` (required) The username to log in with (ex. `awilliam`)
+- `login_password` (required) The password to log in with (ex. `password`)
 
 #### Example Request
 Headers:
@@ -167,8 +169,8 @@ A *Schedule* resource. Only the first two blocks are listed here.
 Returns a collection of *Schedule* objects in dates ranging from *start* to *end*.
 
 #### Parameters
-- `start` Start date to retrieve schedules from (ex. `20150203`)
-- `end` End date to retrieve schedules up to (ex. `20150205`)
+- `start` (required) Start date to retrieve schedules from (ex. `20150203`)
+- `end` (required) End date to retrieve schedules up to (ex. `20150205`)
 
 #### Example Result
 Map of each day to its corresponding *Schedule*. Only the first two blocks of each day are listed here.
@@ -246,6 +248,8 @@ The News API provides access news items that are posted on Iodine. It correspond
 
 **All methods in this API require the user to be signed in to an Iodine account.**
 
+If authentication is not available, you may also choose to examine the [RSS feed](https://iodine.tjhsst.edu/feeds/rss), which also list news posts. However, there are some differences: only public posts are shown, expired posts are not removed, and not as many details are provided. There is also an [Atom feed](https://iodine.tjhsst.edu/feeds/atom); however, this is not recommended. The embedded HTML in the post body, incorrectly labeled as XHTML, is sometimes invalid (thanks Microsoft Office), and will throw parsing exceptions. The RSS feed, on the other hand, escapes HTML characters in the post body.
+
 Most of the source code pertaining to this module can be found in [news.mod.php5](https://github.com/tjcsl/iodine/blob/master/modules/news/news.mod.php5) and [newsitem.class.php5](https://github.com/tjcsl/iodine/blob/master/modules/news/newsitem.class.php5).
 
 ## Post
@@ -269,7 +273,7 @@ The *Post* resource represents a single news article.
 Retrieves a single *Post* with a given ID.
 
 #### Parameters
-- `id` ID of the news article (ex. `2757`)
+- `id` (required) ID of the news article (ex. `2757`)
 
 #### Example Result
 The result in XML, with a single `post` tag within an overall `news` tag.
@@ -304,12 +308,14 @@ The result in XML, with a single `post` tag within an overall `news` tag.
 ```
 
 ## GET /api/news/list{?start,end}
-Returns a list of *Post* resources between two positions in the overall feed. Only articles that have not yet expired are listed.
+Returns a list of *Post* resources between two positions in the overall feed.
+
+Only articles that have not yet expired are listed. (It is not clear how to obtain expired articles, except by examining the RSS feed, guessing ID numbers, or parsing [/news/all](https://iodine.tjhsst.edu/news/all).)
 
 #### Parameters
 The articles' positions are sorted by time, with the most recent article having position 0.
-- `start` Start position (default `0`)
-- `end` End position (default `10`)
+- `start` (default `0`) Start position in feed
+- `end` (default `10`) End position in feed
 
 #### Example Result
 The result in XML, with multiple `post` tags within an overall `news` tag.
