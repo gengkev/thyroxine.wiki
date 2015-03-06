@@ -12,10 +12,10 @@ This is an attempt to document the unofficial API of Iodine. Note that this docu
 * [[Eighth|Iodine-API-Documentation#eighth]]
   * [[Block|Iodine-API-Documentation#block]]
   * [[Activity|Iodine-API-Documentation#activity]]
-  * [[GET /api/eighth/get_activity/{aid}|Iodine-API-Documentation#get-apieighthget_activityaid]]
   * [[GET /api/eighth/list_blocks{/uid}{?start_date,daysforward}|Iodine-API-Documentation#get-apieighthlist_blocksuidstart_datedaysforward]]
   * GET /api/eighth/get_block/{bid}{/uid}
   * GET /api/eighth/list_activities/{bid}
+  * [[GET /api/eighth/get_activity/{aid}|Iodine-API-Documentation#get-apieighthget_activityaid]]
   * POST /api/eighth/signup_activity
   * GET /api/eighth/history{/uid}
   * GET /api/eighth/mostoften{/uid}
@@ -28,6 +28,9 @@ This is an attempt to document the unofficial API of Iodine. Note that this docu
   * [[GET /news/like/{id}|Iodine-API-Documentation#get-newslikeid]]
   * [[GET /news/read/{id}|Iodine-API-Documentation#get-newsreadid]]
   * [[GET /news/unread/{id}|Iodine-API-Documentation#get-newsunreadid]]
+  * GET /cliodine/news/old
+  * GET /cliodine/news/archived
+  * [[GET /feeds/rss|Iodine-API-Documentation#get-feedsrss]]
 * [[Student Directory|Iodine-API-Documentation#student-directory]]
   * [[Info|Iodine-API-Documentation#info]]
   * [[GET /api/studentdirectory/info{/uid}|Iodine-API-Documentation#get-apistudentdirectoryinfouid]]
@@ -311,7 +314,7 @@ The *Activity* resource (XML) represents an 8th period activity, which users may
 Each *Activity* resource is associated with sponsors and rooms. The sponsors of an activity are the staff members responsible for students during that activity. The rooms are where an activity takes place, and must be reserved in advance. The rooms generally determine what capacity each activity has. These are represented by the attributes `block_sponsors` and `block_rooms`. (It's not clear whether the `sponsors` and `rooms` attributes are used anymore.)
 
 ### Types of activities
-"Restricted" activities are not open to all students. Usually, students are placed into one by the 8th period office at the request of a staff member. In this case, if they select another activity, they may not switch back. However, sometimes, some students are given the ability to sign up for a restricted activity, but not automatically placed. In this case, the web interface will not display the activity as restricted; however, **the API does not do this**, which [may be a bug](https://github.com/gengkev/thyroxine/issues/8).
+"Restricted" activities are not open to all students. Usually, students are placed into one by the 8th period office at the request of a staff member. In this case, if they select another activity, they may not switch back. Sometimes, certain students are allowed to freely sign up for a restricted activity, but not automatically signed up. In this case, the web interface will not display the activity as restricted. However, **the API does not do this**, which [may be a bug](https://github.com/gengkev/thyroxine/issues/8).
 
 "Sticky" activities are those that the 8th period office has placed you into and mandated that you attend. You may not switch to another activity. These include counselor meetings, school-wide activities, remediation, detention, or other special circumstances. Sticky activities are always[?] restricted, because otherwise you could accidentally sticky yourself into an activity.
 
@@ -365,46 +368,6 @@ Note that there are some differences between the properties of the *Activity* re
   - `attendancetaken` Whether this activity's attendance has been taken for this block
   - `roomchanged`
 
-## GET /api/eighth/get_activity/{aid}
-Retrieves the *Activity* with the given AID.
-
-The result is an XML representation of the *Activity* inside of an `activity` tag. This tag is a child of the root `eighth` tag.
-
-#### Parameters
-- `aid` AID of the requested *Activity*
-
-#### Example Result
-
-```xml
-<?xml version="1.0" encoding="ISO-8859-1"?>
-<!DOCTYPE eighth [
- 
-<!ELEMENT eighth (body,error,debug)>
-<!ELEMENT body (#PCDATA)>
-<!ELEMENT error (#PCDATA)>
-<!ELEMENT debug (#PCDATA)>
-]>
-<eighth>
-  <activity>
-    <aid>204</aid>
-    <name>Computer Team (Senior)</name>
-    <sponsors/>
-    <rooms>
-      <room>1</room>
-    </rooms>
-    <description>Our objective is to practice and enhance problem-solving skills involving programming. We compete in several contests, including USACO, Topcoder, and ACM on the national/international level.</description>
-    <restricted>0</restricted>
-    <presign>0</presign>
-    <oneaday>0</oneaday>
-    <bothblocks>0</bothblocks>
-    <sticky>0</sticky>
-    <special>0</special>
-    <calendar>0</calendar>
-  </activity>
-  <error></error>
-  <debug></debug>
-</eighth>
-```
 
 ## GET /api/eighth/list_blocks{/uid}{?start_date,daysforward}
 Retrieves all *Block* resources corresponding to the provided dates. The selected activities listed correspond to the provided UID.
@@ -524,12 +487,52 @@ The result is an XML representation of each *Block*, each of which is inside an 
 ```
 
 
+## GET /api/eighth/get_activity/{aid}
+Retrieves the *Activity* with the given AID.
+
+The result is an XML representation of the *Activity* inside of an `activity` tag. This tag is a child of the root `eighth` tag.
+
+#### Parameters
+- `aid` AID of the requested *Activity*
+
+#### Example Result
+
+```xml
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE eighth [
+ 
+<!ELEMENT eighth (body,error,debug)>
+<!ELEMENT body (#PCDATA)>
+<!ELEMENT error (#PCDATA)>
+<!ELEMENT debug (#PCDATA)>
+]>
+<eighth>
+  <activity>
+    <aid>204</aid>
+    <name>Computer Team (Senior)</name>
+    <sponsors/>
+    <rooms>
+      <room>1</room>
+    </rooms>
+    <description>Our objective is to practice and enhance problem-solving skills involving programming. We compete in several contests, including USACO, Topcoder, and ACM on the national/international level.</description>
+    <restricted>0</restricted>
+    <presign>0</presign>
+    <oneaday>0</oneaday>
+    <bothblocks>0</bothblocks>
+    <sticky>0</sticky>
+    <special>0</special>
+    <calendar>0</calendar>
+  </activity>
+  <error></error>
+  <debug></debug>
+</eighth>
+```
+
+
 # News
 The News API provides access news items that are posted on Iodine. It corresponds to the *news* module in Iodine.
 
-**All methods in this API require the user to be signed in to an Iodine account.**
-
-If authentication is not available, you may also choose to examine the [RSS feed](https://iodine.tjhsst.edu/feeds/rss), which also list news posts. However, there are some differences: only public posts are shown, expired posts are not removed, and not as many details are provided. There is also an [Atom feed](https://iodine.tjhsst.edu/feeds/atom); however, this is not recommended. The embedded HTML in the post body, incorrectly labeled as XHTML, is sometimes invalid (thanks Microsoft Office), and will throw parsing exceptions. The RSS feed, on the other hand, escapes HTML characters in the post body.
+**All methods in this API require the user to be signed in to an Iodine account,** with the exception of [[/feeds/rss|Iodine-API-Documentation#get-feedsrss]], the publicly available RSS feed.
 
 Most of the source code pertaining to this module can be found in [news.mod.php5](https://github.com/tjcsl/iodine/blob/master/modules/news/news.mod.php5) and [newsitem.class.php5](https://github.com/tjcsl/iodine/blob/master/modules/news/newsitem.class.php5).
 
@@ -593,8 +596,6 @@ The result is an XML representation of the *Post* inside of a `post` tag. This t
 Returns a list of *Post* resources between two positions in the overall feed.
 
 Posts that are expired are not listed. Additionally, if the logged-in user is not in any of the posts' groups, the post will not be listed. However, articles marked as read are still returned.
-
-(The best way to obtain all posts may be to parse ID numbers from [/cliodine/news/archived/](https://iodine.tjhsst.edu/cliodine/news/archived/).)
 
 The result is an XML representation of each *Post*, each of which is inside a `post` tag. All of them are children of the root `news` tag.
 
@@ -683,6 +684,15 @@ The result is the Iodine news page, located at [/news](https://iodine.tjhsst.edu
 
 #### Parameters
 - `id` (required) The id representing the *Post* to mark as unread
+
+
+## GET /feeds/rss
+The RSS feed provides public access to Iodine news posts, which can be useful if authentication is not possible. (Snippets are also posted by the [Intranet Twitter account](https://twitter.com/TJIntranet).) However, there are some differences: it is not updated on every request; only public posts are shown; expired posts are not removed; and not as many details are provided.
+
+There is also an [Atom feed](https://iodine.tjhsst.edu/feeds/atom). However, the embedded HTML in the post body, incorrectly labeled as XHTML, is sometimes invalid (thanks Microsoft Office), and will throw parsing exceptions. The RSS feed, on the other hand, escapes HTML characters in the post body, so that when it is parsed, the raw HTML is produced.
+
+The result is an RSS feed. The structure of this feed differs from that of the standard News API methods.
+
 
 
 # Student Directory
