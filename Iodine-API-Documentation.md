@@ -36,9 +36,9 @@ This is an attempt to document various API endpoints that Iodine provides, in th
   * [[Info|Iodine-API-Documentation#info]]
   * [[GET /api/studentdirectory/info{/uid}|Iodine-API-Documentation#get-apistudentdirectoryinfouid]]
   * [[GET /api/studentdirectory/classes{/uid}|Iodine-API-Documentation#get-apistudentdirectoryclassesuid]]
-  * GET /api/studentdirectory/class/{sid}
-  * GET /api/studentdirectory/search{?q}
-  * GET /api/studentdirectory/pictures{/uid}
+  * [[GET /api/studentdirectory/class/{sid}|Iodine-API-Documentation#get-apistudentdirectoryclasssid]]
+  * [[GET /api/studentdirectory/search{?q}|Iodine-API-Documentation#get-apistudentdirectorysearchq]]
+  * [[GET /api/studentdirectory/pictures{/uid}|Iodine-API-Documentation#get-apistudentdirectorypicturesuid]]
 
 
 
@@ -968,5 +968,154 @@ Note that only two *Section* resources are shown; the rest have been omitted.
 &lt;br /&gt;File: &lt;a href='https://iodine.tjhsst.edu/highlight/368/var/www/iodine/modules/studentdirectory/studentdirectory.mod.php5#368'&gt;/var/www/iodine/modules/studentdirectory/studentdirectory.mod.php5:368&lt;/a&gt;</error>
     <debug></debug>
   </classes>
+</studentdirectory>
+```
+
+
+## GET /api/studentdirectory/class/{sid}
+Returns the *Section* resource corresponding to a section ID.
+
+The result is an XML representation of the *Section* resource inside of an `class` tag. This tag is a child of the root `studentdirectory` tag.
+
+#### Parameters
+- `sid` (required) Section ID of the section to retrieve (ex. `319966-04`)
+
+#### Example Result
+
+```xml
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE studentdirectory [
+ 
+<!ELEMENT studentdirectory (body,error,debug)>
+<!ELEMENT body (#PCDATA)>
+<!ELEMENT error (#PCDATA)>
+<!ELEMENT debug (#PCDATA)>
+]>
+<studentdirectory>
+  <class>
+    <numstudents>12</numstudents>
+    <sectionid>319966-04</sectionid>
+    <classid>319966</classid>
+    <quarters>
+      <quarter>1</quarter>
+      <quarter>2</quarter>
+    </quarters>
+    <room>200</room>
+    <name>Artificial Intell1</name>
+    <period>6</period>
+    <teacher>
+      <objectclass>tjhsstTeacher</objectclass>
+      <cn>Michael Stueben</cn>
+      <!-- Teacher details omitted -->
+    </teacher>
+    <students>
+      <student><!-- Student details omitted --></student>
+      <student><!-- Student details omitted --></student>
+      <student><!-- Student details omitted --></student>
+      <student><!-- Student details omitted --></student>
+      <student><!-- Student details omitted --></student>
+      <student><!-- Student details omitted --></student>
+      <student><!-- Student details omitted --></student>
+      <student><!-- Student details omitted --></student>
+      <student><!-- Student details omitted --></student>
+      <student><!-- Student details omitted --></student>
+      <student><!-- Student details omitted --></student>
+      <student><!-- Student details omitted --></student>
+    </students>
+    <error></error>
+    <debug></debug>
+  </class>
+</studentdirectory>
+```
+
+
+## GET /api/studentdirectory/search{?q}
+Returns *Info* resources matching a given query. Only fields that are accessible by the current user through the `info` method are searched.
+
+The result is an XML representation of each *Info*, each of which is inside an `result` tag. All of them are children of the `search` tag, which is a child of the root `studentdirectory` tag. The search tag has a parameter `q` whose value is the provided query.
+
+#### Parameters
+- `q` (required) Query to search for
+
+#### Example Result
+
+```xml
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE studentdirectory [
+ 
+<!ELEMENT studentdirectory (body,error,debug)>
+<!ELEMENT body (#PCDATA)>
+<!ELEMENT error (#PCDATA)>
+<!ELEMENT debug (#PCDATA)>
+]>
+<studentdirectory>
+  <search q="awilliam">
+    <result>
+      <objectclass>tjhsstStudent</objectclass>
+      <iodineuid>awilliam</iodineuid>
+      <iodineuidnumber>8889</iodineuidnumber>
+      <cn>Angela William</cn>
+      <sn>William</sn>
+      <header>TRUE</header>
+      <givenname>Angela</givenname>
+      <graduationyear>2017</graduationyear>
+      <mail>ahamilto@tjhsst.edu</mail>
+      <style>i3-light</style>
+      <boxcolor>0063ff</boxcolor>
+      <mailentries>-1</mailentries>
+      <perm-showaddress-self>FALSE</perm-showaddress-self>
+      <perm-showtelephone-self>FALSE</perm-showtelephone-self>
+      <perm-showbirthday-self>FALSE</perm-showbirthday-self>
+      <perm-showschedule-self>FALSE</perm-showschedule-self>
+      <perm-showeighth-self>FALSE</perm-showeighth-self>
+      <perm-showmap-self>FALSE</perm-showmap-self>
+      <perm-showpictures-self>FALSE</perm-showpictures-self>
+      <perm-showlocker-self>FALSE</perm-showlocker-self>
+      <startpage>news</startpage>
+      <chrome>TRUE</chrome>
+      <eighthagreement>TRUE</eighthagreement>
+      <allset>1</allset>
+    </result>
+    <result>
+      <!-- Student details omitted -->
+    </result>
+    <error></error>
+    <debug></debug>
+  </search>
+</studentdirectory>
+```
+
+
+## GET /api/studentdirectory/pictures{/uid}
+Returns an XML file with URLs to pictures corresponding to a specific user.
+
+The URLs in the XML file link a URL under the `/pictures` endpoint. They always return a picture 172 pixels in width, but with varying heights of around 225 pixels. If the picture is available, it will be in JPEG format. If the picture is not available because of access restrictions or because it does not exist, the picture will be a PNG with the words "Picture Not Available".
+
+The result is an XML file with a `pictures` tag, which is the child of the root `studentdirectory` tag. Inside of that are the `main`, `freshman`, `sophomore`, `junior`, and `senior` tags, each of which contains a URL linking to a picture. The image that is in the `main` tag is determined by the user's Iodine settings.
+
+#### Parameters
+- `uid` (default: current user) The Iodine UID or UID number of the user to retrieve (ex. `awilliam`, `8889`)
+
+#### Example Result
+
+```xml
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE studentdirectory [
+ 
+<!ELEMENT studentdirectory (body,error,debug)>
+<!ELEMENT body (#PCDATA)>
+<!ELEMENT error (#PCDATA)>
+<!ELEMENT debug (#PCDATA)>
+]>
+<studentdirectory>
+  <pictures>
+    <main>https://iodine.tjhsst.edu/pictures/8889</main>
+    <freshman>https://iodine.tjhsst.edu/pictures/8889/freshmanPhoto</freshman>
+    <sophomore>https://iodine.tjhsst.edu/pictures/8889/sophomorePhoto</sophomore>
+    <junior>https://iodine.tjhsst.edu/pictures/8889/juniorPhoto</junior>
+    <senior>https://iodine.tjhsst.edu/pictures/8889/seniorPhoto</senior>
+    <error></error>
+    <debug></debug>
+  </pictures>
 </studentdirectory>
 ```
