@@ -35,7 +35,7 @@ This is an attempt to document various API endpoints that Iodine provides, in th
 * [[Student Directory|Iodine-API-Documentation#student-directory]]
   * [[Info|Iodine-API-Documentation#info]]
   * [[GET /api/studentdirectory/info{/uid}|Iodine-API-Documentation#get-apistudentdirectoryinfouid]]
-  * GET /api/studentdirectory/classes{/uid}
+  * [[GET /api/studentdirectory/classes{/uid}|Iodine-API-Documentation#get-apistudentdirectoryclassesuid]]
   * GET /api/studentdirectory/class/{sid}
   * GET /api/studentdirectory/search{?q}
   * GET /api/studentdirectory/pictures{/uid}
@@ -356,6 +356,8 @@ Each *Activity* resource is associated with sponsors and rooms. The sponsors of 
 "Special" activities are not regularly scheduled, and students may find them interesting. They are listed at the top of the web interface, so that they can be easily noticed.
 
 ### Properties
+Note that there are some differences between the properties of the *Activity* resources returned in the body of the `get_block` method, and those found elsewhere. **In particular, `member_count` and `capacity` are only retrievable with `get_block`.** There are other properties not enumerated here that also differ.
+
 #### Intrinsic to the activity
 These properties are tied to all instances of the activity; they are the same regardless of the block the activity is scheduled for. They depend on only the activity ID.
 
@@ -374,8 +376,6 @@ These properties are tied to all instances of the activity; they are the same re
 #### Specific to each scheduled activity
 These properties are tied to instances of activities scheduled for a specific block. These properties depend on both an activity ID and a block ID.
 
-Note that there are some differences between the properties of the *Activity* resources returned in the body of the get_block method, and the *Activity* resources found elsewhere. **In particular, `member_count`, `capacity`, and `roomchanged` are only retrievable with the get_block method.** There are other properties not enumerated here that also differ.
-
 - `comment` Comment about what's happening in this activity during this block
 - `advertisement`
 - `bid` The associated block ID
@@ -390,18 +390,17 @@ Note that there are some differences between the properties of the *Activity* re
     - `rid` Room ID
     - `name` Name
     - `capacity` Capacity
-- `member_count` How many people are signed up for this activity
-- `capacity` The maximum number of people that may sign up for this activity (`-1` if unlimited capacity)
+- `member_count` How many people are signed up for this activity *(not always available)*
+- `capacity` Maximum number of people that may sign up for this activity; `-1` if capacity is unlimited *(not always available)*
 - Boolean values (`0` or `1`)
   - `cancelled` Whether this activity has been cancelled for this block
   - `attendancetaken` Whether this activity's attendance has been taken for this block
-  - `roomchanged`
 
 
 ## GET /api/eighth/list_blocks{/uid}{?start_date,daysforward}
 Retrieves all *Block* resources corresponding to the provided dates. The selected activities listed correspond to the provided UID.
 
-Note that the *Activity* resources returned from this method will NOT include the `member_count` or `capacity` fields.
+As noted above, the *Activity* resources returned from this method will NOT include the `member_count` or `capacity` fields.
 
 The result is an XML representation of each *Block*, each of which is inside an `block` tag. All of them are children of the `blocks` tag, which is a child of the root `eighth` tag.
 
@@ -821,7 +820,36 @@ Example:
 </enrolledclass>
 ```
 
-- `tjhsstSectionId` ID of the class section; comprised of the course ID and the section number (ex. `740500-01`)
+- `tjhsstSectionId` Section ID of a *Section* resource
+
+
+## Section
+The *Section* resource (XML) identifies a section of a course. The terminology is confusing and inconsistent, so instead of the ambiguous term *Class*, these two terms will be used:
+
+* **Course**: What students sign up to take. Each course comprises a specific set of subject material and curriculum that is shared between sections. Courses are listed in the [TJHSST Course Guide](https://fcps.tjhsst.edu/coursemgmt/courses/300/), along with their course ID numbers.
+* **Section**: A specific instance of a course. Each section comprises a group of students who are taught together in the same period. Generally, the location and teacher are also the same. While students sign up for courses, the section that they are assigned is determined by scheduling constraints. Each section is identified by the course ID and a section number.
+
+Each course is generally taught in multiple sections, by multiple teachers accross multiple periods. For example, let's say I'm taking Artificial Intelligence 1. The course ID, as seen on the course guide, is `319966`. There are [six sections](https://iodine.tjhsst.edu/studentdirectory/section/319966) of this course, taught by Mr. Stueben and Dr. Torbert during different periods. I am in Mr. Stueben's 6th period section, which has a section number of `04`. So the *Class* resource that I am associated with has a section ID of `31966-04`.
+
+Note that the data provided by this API is not always accurate, and that the data may be fairly screwed up for certain courses, especially PE.
+
+### Properties
+Note that there are some differences between the properties of the *Section* resources returned in the body of the `class` method and those found elsewhere. **In particular, `numstudents` and `students` are only retrievable with `class`.**
+
+#### Intrinsic to the course
+- `classid` Course ID, identifies the course that this *Class* resource teaches (ex. `319966`)
+- `name` An abbreviated title of the course (ex. `Artificial Intell1`)
+
+#### Specific to each section
+- `sectionid` Section ID, comprised of the course ID and the section number (ex. `319966-04`)
+- `quarters` Quarters during which this section takes place
+  - `quarter` (`1`, `2`, `3`, `4`)
+- `room` The room where the section is located (ex. `200`)
+- `period` Period during which the section takes place (ex. `6`)
+- `teacher` An *Info* resource representing the primary teacher of the section
+- `numstudents` Number of items in `students`, not total number of students enrolled *(not always available)*
+- `students` The students enrolled in this class who have their schedule visible *(not always available)*
+  - `student` An *Info* resource representing each student
 
 
 ## GET /api/studentdirectory/info{/uid}
@@ -873,3 +901,92 @@ The result is an XML representation of the *Info* resource inside of an `info` t
   <debug></debug>
 </studentdirectory>
 ```
+
+
+## GET /api/studentdirectory/classes{/uid}
+Returns all *Section* resources corresponding to a specific user. In other words, this returns their class schedule.
+
+As noted above, the *Section* resources returned from this method will NOT include the `num_students` or `students` fields.
+
+The result is an XML representation of each *Section*, each of which is inside an `class` tag. All of them are children of the `classes` tag, which is a child of the root `studentdirectory` tag.
+
+#### Parameters
+- `uid` (default: current user) The Iodine UID or UID number of the user to retrieve (ex. `awilliam`, `8889`)
+
+#### Example Result
+Note that only two *Section* resources are shown; the rest have been omitted.
+
+```xml
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!DOCTYPE studentdirectory [
+ 
+<!ELEMENT studentdirectory (body,error,debug)>
+<!ELEMENT body (#PCDATA)>
+<!ELEMENT error (#PCDATA)>
+<!ELEMENT debug (#PCDATA)>
+]>
+<studentdirectory>
+  <classes>
+    <class>
+      <sectionid>319966-04</sectionid>
+      <classid>319966</classid>
+      <quarters>
+        <quarter>1</quarter>
+        <quarter>2</quarter>
+      </quarters>
+      <room>200</room>
+      <name>Artificial Intell1</name>
+      <period>6</period>
+      <teacher>
+        <objectclass>tjhsstTeacher</objectclass>
+        <iodineuid>MAStueben</iodineuid>
+        <iodineuidnumber>150</iodineuidnumber>
+        <header>TRUE</header>
+        <style>default</style>
+        <mailentries>-1</mailentries>
+        <cn>Michael Stueben</cn>
+        <sn>Stueben</sn>
+        <givenname>Michael</givenname>
+        <chrome>TRUE</chrome>
+        <mail>Michael.Stueben@fcps.edu</mail>
+        <startpage>news</startpage>
+        <allset>1</allset>
+      </teacher>
+    </class>
+    <class>
+      <sectionid>001562-10</sectionid>
+      <classid>001562</classid>
+      <quarters>
+        <quarter>1</quarter>
+        <quarter>2</quarter>
+        <quarter>3</quarter>
+        <quarter>4</quarter>
+      </quarters>
+      <room>000</room>
+      <name>Homeroom Grade 10</name>
+      <period>8</period>
+      <teacher>
+        <objectclass>tjhsstTeacher</objectclass>
+        <iodineuid>jmburch</iodineuid>
+        <header>TRUE</header>
+        <chrome>TRUE</chrome>
+        <startpage>news</startpage>
+        <iodineuidnumber>20</iodineuidnumber>
+        <givenname>Joan</givenname>
+        <sn>Burch</sn>
+        <cn>Joan Burch</cn>
+        <mail>jmburch@fcps.edu</mail>
+        <style>default</style>
+        <perm-showaddress-self>FALSE</perm-showaddress-self>
+        <perm-showtelephone-self>FALSE</perm-showtelephone-self>
+        <perm-showbirthday-self>FALSE</perm-showbirthday-self>
+        <perm-showpictures-self>FALSE</perm-showpictures-self>
+        <allset>1</allset>
+      </teacher>
+    </class>
+    <error>Warning: Undefined variable: v&#13;
+&lt;br /&gt;Error number: 8&#13;
+&lt;br /&gt;File: &lt;a href='https://iodine.tjhsst.edu/highlight/368/var/www/iodine/modules/studentdirectory/studentdirectory.mod.php5#368'&gt;/var/www/iodine/modules/studentdirectory/studentdirectory.mod.php5:368&lt;/a&gt;</error>
+    <debug></debug>
+  </classes>
+</studentdirectory>
