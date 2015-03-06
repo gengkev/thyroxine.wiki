@@ -491,7 +491,7 @@ The result is an XML representation of each *Block*, each of which is inside an 
       <type>B</type>
       <locked>0</locked>
       <activity>
-        <!-- ... -->
+        <!-- Activity details omitted -->
       </activity>
     </block>
     <block>
@@ -505,7 +505,7 @@ The result is an XML representation of each *Block*, each of which is inside an 
       <type>B</type>
       <locked>0</locked>
       <activity>
-        <!-- ... -->
+        <!-- Activity details omitted -->
       </activity>
     </block>
   </blocks>
@@ -776,8 +776,8 @@ Example:
 
 <!-- Multiple email addresses -->
 <mail>
-  <mai>example1@example.com</mai>
-  <mai>example2@example.com</mai>
+  <mai>one@example.com</mai>
+  <mai>two@example.com</mai>
 </mail>
 ```
 
@@ -939,18 +939,8 @@ Note that only two *Section* resources are shown; the rest have been omitted.
       <period>6</period>
       <teacher>
         <objectclass>tjhsstTeacher</objectclass>
-        <iodineuid>MAStueben</iodineuid>
-        <iodineuidnumber>150</iodineuidnumber>
-        <header>TRUE</header>
-        <style>default</style>
-        <mailentries>-1</mailentries>
         <cn>Michael Stueben</cn>
-        <sn>Stueben</sn>
-        <givenname>Michael</givenname>
-        <chrome>TRUE</chrome>
-        <mail>Michael.Stueben@fcps.edu</mail>
-        <startpage>news</startpage>
-        <allset>1</allset>
+        <!-- Teacher details omitted -->
       </teacher>
     </class>
     <class>
@@ -967,26 +957,16 @@ Note that only two *Section* resources are shown; the rest have been omitted.
       <period>8</period>
       <teacher>
         <objectclass>tjhsstTeacher</objectclass>
-        <iodineuid>jmburch</iodineuid>
-        <header>TRUE</header>
-        <chrome>TRUE</chrome>
-        <startpage>news</startpage>
-        <iodineuidnumber>20</iodineuidnumber>
-        <givenname>Joan</givenname>
-        <sn>Burch</sn>
         <cn>Joan Burch</cn>
-        <mail>jmburch@fcps.edu</mail>
-        <style>default</style>
-        <perm-showaddress-self>FALSE</perm-showaddress-self>
-        <perm-showtelephone-self>FALSE</perm-showtelephone-self>
-        <perm-showbirthday-self>FALSE</perm-showbirthday-self>
-        <perm-showpictures-self>FALSE</perm-showpictures-self>
-        <allset>1</allset>
+        <!-- Teacher details omitted -->
       </teacher>
     </class>
+    <!-- More sections omitted -->
+
     <error>Warning: Undefined variable: v&#13;
 &lt;br /&gt;Error number: 8&#13;
 &lt;br /&gt;File: &lt;a href='https://iodine.tjhsst.edu/highlight/368/var/www/iodine/modules/studentdirectory/studentdirectory.mod.php5#368'&gt;/var/www/iodine/modules/studentdirectory/studentdirectory.mod.php5:368&lt;/a&gt;</error>
     <debug></debug>
   </classes>
 </studentdirectory>
+```
