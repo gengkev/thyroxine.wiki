@@ -76,7 +76,6 @@ Headers:
 ```
 POST /api/
 Content-Type: application/x-www-form-urlencoded
-...
 ```
 
 Body:
@@ -86,7 +85,7 @@ login_username=awilliam&login_password=password
 ```
 
 #### Example Result (success)
-It isn't really clear why there is HTML returned when login succeeds, but there is. It can be ignored. Instead you may want to make sure the status code of the response is 302 Found.
+It isn't really clear why there is HTML returned when login succeeds, but there is. It can be ignored. Instead you may want to make sure the status code of the response is 302 Found. If so, make sure not to follow redirects.
 
 Headers:
 
@@ -96,7 +95,6 @@ Content-Type: text/html
 Location: <same as request URL>
 Set-Cookie: IODINE_PASS_VECTOR=<encrypted password>; path=/; domain=iodine.tjhsst.edu
 Set-Cookie: PHPSESSID=<new session id>; path=/; secure
-...
 ```
 
 Body:
@@ -112,12 +110,13 @@ Body:
 ```
 
 #### Example Result (failure)
+Note that the status code for a failure is `200 OK`.
+
 Headers:
 
 ```
 200 OK
 Content-Type: application/xml
-...
 ```
 
 Body:
@@ -137,6 +136,7 @@ Body:
 
 
 ## Logout (GET /logout)
+This invalidates the session ID cookie on the server.
 
 #### Example Result
 
@@ -722,9 +722,9 @@ The result is the Iodine news page, located at [/news](https://iodine.tjhsst.edu
 
 
 ## GET /feeds/rss
-The RSS feed provides public access to Iodine news posts, which can be useful if authentication is not possible. (Snippets are also posted by the [Intranet Twitter account](https://twitter.com/TJIntranet).) However, there are some differences: it is not updated on every request; only public posts are shown; expired posts are not removed; and not as many details are provided.
+The [RSS feed](https://iodine.tjhsst.edu/feeds/rss) provides public access to Iodine news posts, which can be useful if authentication is not possible. (Snippets are also posted by the [Intranet Twitter account](https://twitter.com/TJIntranet).) However, there are some differences: it is not updated on every request; only public posts are shown; expired posts are not removed; and not as many details are provided.
 
-There is also an [Atom feed](https://iodine.tjhsst.edu/feeds/atom). However, the embedded HTML in the post body, incorrectly labeled as XHTML, is sometimes invalid (thanks Microsoft Office), and will throw parsing exceptions. The RSS feed, on the other hand, escapes HTML characters in the post body, so that when it is parsed, the raw HTML is produced.
+There is also an [Atom feed](https://iodine.tjhsst.edu/feeds/atom). However, the post body, which is embedded directly and incorrectly labeled as XHTML, is sometimes invalid (thanks Microsoft Office). Trying to parse the Atom feed  will also parse the post body, and will result in parse exceptions. The RSS feed is preferable, as it escapes HTML characters in the post body, rather than trying to embed it directly. When it is parsed, the raw HTML of the post body is produced.
 
 The result is an RSS feed. The structure of this feed differs from that of the standard News API methods.
 
@@ -740,22 +740,27 @@ The Student Directory API provides access to information on students and staff a
 The *Info* resource (XML) represents information about a student or staff member at TJ. Note that many of these fields will often not be provided, due to access restrictions.
 
 ### Properties
+Many of the properties are from LDAP, which means they are sourced from the school administration and FCPS. They can be updated only by consulting the school administration. This has several consequences; for example, non-binary genders are not supported.
+
 #### Name (LDAP)
-- `sn` Surname/Last name (ex. `Obama`)
-- `givenname` Given name (ex. `Barack`)
-- `middlename` Middle name (ex. `Hussein`)
-- `cn` Common name (ex. `Barack Obama`)
-- `displayname` Display name (ex. `Barack Hussein Obama`)
+Note that the web interface displays full names in the format "William (Bill) Jefferson Clinton", which is none of the options below. Wikipedia displays the same name as "William Jefferson 'Bill' Clinton".
+
+- `sn` Surname/Last name (ex. `Clinton`)
+- `givenname` Given name (ex. `William`)
+- `middlename` Middle name (ex. `Jefferson`)
+- `nickname` Nickname (ex. `Bill`)
+- `cn` Common name (ex. `William Clinton`)
+- `displayname` Display name (ex. `William Jefferson Clinton`)
 - `title` Title (ex. `Mr.`)
 
 #### Identity (LDAP)
 - `objectclass` (`tjhsstStudent`, `tjhsstTeacher`, ?)
 - `iodineuid` Iodine/TJ username (ex. `awilliam`)
 - `iodineuidnumber` Iodine UID number, not FCPS ID (ex. `8889`)
-- `tjhsstStudentId` FCPS ID; only your own is visible
-- `birthday` Date of birth (ex. `19990101`)
+- `tjhsstStudentId` FCPS ID number
+- `birthday` Date of birth (ex. `20000101`)
 - `graduationyear` Year in which the user will graduate (ex. `2017`)
-- `gender` Gender (ex. `M`, `F`, ?)
+- `gender` Gender (`M`, `F`)
 - `homephone` Home phone number (ex. `7035555555`)
 
 #### Address (LDAP)
