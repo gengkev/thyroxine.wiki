@@ -1,4 +1,4 @@
-This is an attempt to document the unofficial API of Iodine. Note that this documentation is also unofficial, that is, not sanctioned by anyone. All paths are relative to https://iodine.tjhsst.edu/.
+This is an attempt to document various API endpoints that Iodine provides, in the hope that it may be useful to other developers. Note that this documentation is unofficial; that is, not sanctioned by anyone. All paths are relative to https://iodine.tjhsst.edu/, or to the path to an Iodine installation.
 
 # Table of Contents
 * [[Authentication|Iodine-API-Documentation#authentication]]
@@ -11,7 +11,7 @@ This is an attempt to document the unofficial API of Iodine. Note that this docu
   * [[GET /ajax/dayschedule/json_exp{?start,end}|Iodine-API-Documentation#get-ajaxdayschedulejson_expstartend]]
   * GET /api/dayschedule{?date}
 * [[Eighth|Iodine-API-Documentation#eighth]]
-  * [[Block|Iodine-API-Documentation#block-2]]
+  * [[Block|Iodine-API-Documentation#block-1]]
   * [[Activity|Iodine-API-Documentation#activity]]
   * [[GET /api/eighth/list_blocks{/uid}{?start_date,daysforward}|Iodine-API-Documentation#get-apieighthlist_blocksuidstart_datedaysforward]]
   * GET /api/eighth/get_block/{bid}{/uid}
@@ -40,6 +40,8 @@ This is an attempt to document the unofficial API of Iodine. Note that this docu
   * GET /api/studentdirectory/search{?q}
   * GET /api/studentdirectory/pictures{/uid}
 
+
+
 # Authentication
 Authentication is required for most APIs, excluding the Day Schedule API.
 
@@ -47,10 +49,11 @@ To remain logged in, you must handle cookies yourself. You must retain the PHPSE
 
 Most of the source code pertaining to authentication can be found in [auth.class.php5](https://github.com/tjcsl/iodine/blob/master/modules/auth/auth.class.php5).
 
+
 ## Login (POST /api/)
 To authenticate, submit a POST request to any URL while logged out. Login successes will always return a status of `302 Found`, redirecting to the originally requested page.
 
-Normally, login failures will return the login page with an error code. However, if the URL begins with `/api/`, the server returns a parseable XML representation of the failure, with a status of `200 OK`. A parameter `id` is returned inside the `auth` and `error` tags, whose values are summarized below. 
+Normally, login failures will return the login page with an error code. However, if the URL begins with `/api/`, the server returns a parseable XML representation of the failure, with a status of `200 OK`. A parameter `id` is returned inside the `auth` and `error` tags, the values of which are summarized below. 
 
 - 0: unknown
 - 1: bad_password
@@ -69,12 +72,15 @@ These are sent in the POST body of the request with content type `application/x-
 
 #### Example Request
 Headers:
+
 ```
 POST /api/
 Content-Type: application/x-www-form-urlencoded
 ...
 ```
+
 Body:
+
 ```
 login_username=awilliam&login_password=password
 ```
@@ -83,6 +89,7 @@ login_username=awilliam&login_password=password
 It isn't really clear why there is HTML returned when login succeeds, but there is. It can be ignored. Instead you may want to make sure the status code of the response is 302 Found.
 
 Headers:
+
 ```
 302 Found
 Content-Type: text/html
@@ -91,7 +98,9 @@ Set-Cookie: IODINE_PASS_VECTOR=<encrypted password>; path=/; domain=iodine.tjhss
 Set-Cookie: PHPSESSID=<new session id>; path=/; secure
 ...
 ```
+
 Body:
+
 ```html
 <script type="text/javascript" src="https://iodine.tjhsst.edu/www/js/cookie.js"></script>
 <script type="text/javascript" src="https://iodine.tjhsst.edu/www/js/genresize.js"></script>
@@ -104,12 +113,15 @@ Body:
 
 #### Example Result (failure)
 Headers:
+
 ```
 200 OK
 Content-Type: application/xml
 ...
 ```
+
 Body:
+
 ```xml
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <auth>
@@ -123,9 +135,11 @@ Body:
 </auth>
 ```
 
+
 ## Logout (GET /logout)
 
 #### Example Result
+
 ```
 302 Found
 Location: https://iodine.tjhsst.edu/
@@ -145,19 +159,19 @@ Most of the source code pertaining to this module can be found inside [dayschedu
 The *Block* resource (JSON) represents a block, or period, inside a certain schedule. It provides the name and start/end times of that block.
 
 ### Properties
-- `num` The block's position in the schedule (1-indexed)
-- `name` A human-readable description of the block (may contain `<br>`) (e.g. `Period 1`)
+- `num` The block's position in the schedule; 1-indexed (ex. `1`)
+- `name` A human-readable description of the block; may contain HTML (ex. `AMC Test/<br>Study Hall`)
 - `times`
-  - `start` When the block starts
-  - `end` When the block ends
-  - `times` The start and end times in a human-readable form
+  - `start` When the block starts; 12-hour time (ex. `8:30`)
+  - `end` When the block ends; 12-hour time (ex. `10:00`)
+  - `times` The start and end times concatenated with a hyphen (ex. `8:30 - 10:00`)
 
 
 ## Schedule
 The *Schedule* resource (JSON) represents the bell schedule on a single day, consisting of multiple *Block* resources.
 
 ### Properties
-- `dayname` Human-readable date, e.g. "Tuesday, February 3"
+- `dayname` Human-readable date (e.g. "Tuesday, February 3")
 - `summary` Description of the schedule for that day
 - `date`
   - `today` The date of the retrieved schedule (ex. `20150203`)
@@ -211,6 +225,7 @@ Note that only the first two blocks are listed here.
     }
 }
 ```
+
 
 ## GET /ajax/dayschedule/json_exp{?start,end}
 Returns a collection of *Schedule* resources representing the dates ranging from *start* to *end*. 
@@ -294,12 +309,14 @@ Note that only the first two blocks of each day are listed here.
 ```
 
 
+
 # Eighth
 The Eighth API allows users to view and sign up for 8th period activities. It corresponds to the *eighth* module in Iodine.
 
 **All methods in this API require the user to be signed in to an Iodine account.**
 
 Most of the source code pertaining to authentication can be found in [eighth.mod.php5](https://github.com/tjcsl/iodine/blob/master/modules/eighth/eighth.mod.php5), as well as in the rest of the files in [that folder](https://github.com/tjcsl/iodine/tree/master/modules/eighth).
+
 
 ## Block
 The *Block* resource (XML) represents an 8th period block. This is a scheduled period during the school day during which users may sign up for 8th period activities to attend.
@@ -318,6 +335,7 @@ Activity signups for each block are closed every day at the end of lunch. At thi
 - `type` A letter identifying which 8th period block of the day this is (e.g. `A`, `B`, ... `F`)
 - `locked` Whether the block has been locked and no more changes may be made (`0` or `1`)
 - `activity` An *Activity* resource representing the activity that the logged-in user has selected
+
 
 ## Activity
 The *Activity* resource (XML) represents an 8th period activity, which users may sign up for. *Activity* resources are generally tied to a certain block. However, activities also have properties that are the same across all instances, such as their name. Activities are usually scheduled weeks in advance for a certain block and day of the week (e.g. every Friday B-Block).
@@ -540,6 +558,7 @@ The result is an XML representation of the *Activity* inside of an `activity` ta
 ```
 
 
+
 # News
 The News API provides access news items that are posted on Iodine. It corresponds to the *news* module in Iodine.
 
@@ -547,17 +566,21 @@ The News API provides access news items that are posted on Iodine. It correspond
 
 Most of the source code pertaining to this module can be found in [news.mod.php5](https://github.com/tjcsl/iodine/blob/master/modules/news/news.mod.php5) and [newsitem.class.php5](https://github.com/tjcsl/iodine/blob/master/modules/news/newsitem.class.php5).
 
+
 ## Post
 The *Post* resource (XML) represents a single news article.
 
 ### Properties
-- `id` The ID of the post
-- `title` The post title (occasionally contains HTML)
-- `text` The post body in HTML format (within a CDATA block in XML)
-- `posted` The time at which the post was originally posted (ex. `2015-01-27 15:24:36`)
-- `expire` The time at which the post will expire
+- `id` ID of the post
+- `title` Post title; may contain HTML
+- `text` Post body as raw HTML; within a CDATA block in XML
+- `posted` Time at which the post was originally posted (ex. `2015-01-27 15:24:36`)
+- `expire` Time at which the post will expire
 - `groups` The groups that can view the news article
-- `likedcount` How many users have liked this post
+  - `group`
+    - `gid`
+    - `name`
+- `likedcount` Number of users that have liked this post
 - Boolean values (`0` or `1`)
   - `liked` Whether the current user has liked this post
   - `read` Whether the current user has marked the article as read
@@ -602,6 +625,7 @@ The result is an XML representation of the *Post* inside of a `post` tag. This t
     <debug/>
 </news>
 ```
+
 
 ## GET /api/news/list{?start,end}
 Returns a list of *Post* resources between two positions in the overall feed.
@@ -668,6 +692,7 @@ The posts' positions are sorted by time, with the most recent post having positi
 </news>
 ```
 
+
 ## GET /news/like/{id}
 Either "likes" or "unlikes" a *Post*, modifying the `liked` attribute of the *Post* for the logged-in user. The action that occurs is determined by the current state. For example, if `liked` is currently `0`, this will change it to `1`, and vice versa.
 
@@ -711,33 +736,34 @@ The Student Directory API provides access to information on students and staff a
 
 **All methods in this API require the user to be signed in to an Iodine account.** Even when signed in, the information available depends on the access privileges of the logged-in user.
 
+
 ## Info
 The *Info* resource (XML) represents information about a student or staff member at TJ. Note that many of these fields will often not be provided, due to access restrictions.
 
 ### Properties
 #### Name (LDAP)
-- `sn` Surname/Last name (e.g. `Obama`)
-- `givenname` Given name (e.g. `Barack`)
-- `middlename` Middle name (e.g. `Hussein`)
-- `cn` Common name (e.g. `Barack Obama`)
-- `displayname` Display name (e.g. `Barack Hussein Obama`)
-- `title` Title (e.g. `Mr.`)
+- `sn` Surname/Last name (ex. `Obama`)
+- `givenname` Given name (ex. `Barack`)
+- `middlename` Middle name (ex. `Hussein`)
+- `cn` Common name (ex. `Barack Obama`)
+- `displayname` Display name (ex. `Barack Hussein Obama`)
+- `title` Title (ex. `Mr.`)
 
 #### Identity (LDAP)
-- `objectclass` (e.g. `tjhsstStudent`, `tjhsstTeacher`, ?)
-- `iodineuid` The Iodine username of the user (e.g. `awilliam`)
-- `iodineuidnumber` The Iodine id number of the user, not FCPS ID (e.g. `8889`)
-- `tjhsstStudentId` The FCPS ID of the user: only your own is visible
-- `birthday` The user's birthday (e.g. `19990101`)
-- `graduationyear` The year in which the user will graduate (e.g. `2017`)
-- `gender` The user's gender (e.g. `M`, `F`, ?)
-- `homephone` Home phone number (e.g. `7035555555`)
+- `objectclass` (`tjhsstStudent`, `tjhsstTeacher`, ?)
+- `iodineuid` Iodine/TJ username (ex. `awilliam`)
+- `iodineuidnumber` Iodine UID number, not FCPS ID (ex. `8889`)
+- `tjhsstStudentId` FCPS ID; only your own is visible
+- `birthday` Date of birth (ex. `19990101`)
+- `graduationyear` Year in which the user will graduate (ex. `2017`)
+- `gender` Gender (ex. `M`, `F`, ?)
+- `homephone` Home phone number (ex. `7035555555`)
 
 #### Address (LDAP)
-- `street` Street address (e.g. `1600 Pennsylvania Ave NW`)
-- `l` City (e.g. `Washington`)
-- `st` State (e.g. `DC`)
-- `postalcode` Postal code/zip code (e.g. `20500`)
+- `street` Street address (ex. `1600 Pennsylvania Ave NW`)
+- `l` City (ex. `Washington`)
+- `st` State (ex. `DC`)
+- `postalcode` Postal/zip code (ex. `20500`)
 
 #### Contact info (Iodine)
 - `mobile` Cell phone number
@@ -781,7 +807,7 @@ Example:
   - `perm-showlocker-self`
 - `locker` Presumably the user's locker number, if one is assigned (default `0`)
 - `eighthoffice-comments` Comments the 8th period office has made about this user ;)
-- `counselor` The Iodine UID of the student's counselor
+- `counselor` Iodine UID of the student's counselor
 
 #### Classes
 All classes are inside the `enrolledclass` tag, which contains more `enrolledclass` tags, which contain comma-separated name/value pairs (presumably some sort of an LDAP reference). The only important one is `tjhsstSectionId`.
@@ -795,7 +821,8 @@ Example:
 </enrolledclass>
 ```
 
-- `tjhsstSectionId` ID of the class section; comprised of the course ID and the section number (e.g. `740500-01`)
+- `tjhsstSectionId` ID of the class section; comprised of the course ID and the section number (ex. `740500-01`)
+
 
 ## GET /api/studentdirectory/info{/uid}
 Returns the *Info* resource corresponding to a specific user.
@@ -803,7 +830,7 @@ Returns the *Info* resource corresponding to a specific user.
 The result is an XML representation of the *Info* resource inside of an `info` tag. This tag is a child of the root `studentdirectory` tag.
 
 #### Parameters
-- `uid` (default: current user) The Iodine UID or UID number of the user to retrieve (e.g. `awilliam`, `8889`)
+- `uid` (default: current user) The Iodine UID or UID number of the user to retrieve (ex. `awilliam`, `8889`)
 
 #### Example Result
 ```xml
