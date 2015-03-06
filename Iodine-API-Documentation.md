@@ -1089,9 +1089,9 @@ The result is an XML representation of each *Info*, each of which is inside an `
 ## GET /api/studentdirectory/pictures{/uid}
 Returns an XML file with URLs to pictures corresponding to a specific user.
 
-The URLs in the XML file link a URL under the `/pictures` endpoint. They always return a picture 172 pixels in width, but with varying heights of around 225 pixels. If the picture is available, it will be in JPEG format. If the picture is not available because of access restrictions or because it does not exist, the picture will be a PNG with the words "Picture Not Available".
+The URLs in the XML file are of the form `/pictures/{uri}/{type}`, linking to pictures. The picture is always 172 pixels in width, but its height varies around 210-230 pixels. If the picture is available, it will be in JPEG format. If the picture is not available because of access restrictions or because it does not exist, the picture will be a PNG with the words "Picture Not Available".
 
-The result is an XML file with a `pictures` tag, which is the child of the root `studentdirectory` tag. Inside of that are the `main`, `freshman`, `sophomore`, `junior`, and `senior` tags, each of which contains a URL linking to a picture. The image that is in the `main` tag is determined by the user's Iodine settings.
+The result is an XML file with a `pictures` tag, which is the child of the root `studentdirectory` tag. Inside of that are the `main`, `freshman`, `sophomore`, `junior`, and `senior` tags, each of which contains a URL linking to a picture. The image linked to by the `main` tag is determined by the user's Iodine settings.
 
 #### Parameters
 - `uid` (default: current user) The Iodine UID or UID number of the user to retrieve (ex. `awilliam`, `8889`)
