@@ -8,11 +8,19 @@ This is an attempt to document the unofficial API of Iodine. Note that this docu
   * [[Schedule|Iodine-API-Documentation#schedule]]
   * [[GET /ajax/dayschedule/json{?date}|Iodine-API-Documentation#get-ajaxdayschedulejsondate]]
   * [[GET /ajax/dayschedule/json_exp{?start,end}|Iodine-API-Documentation#get-ajaxdayschedulejson_expstartend]]
+  * GET /api/dayschedule{?date}
 * [[Eighth|Iodine-API-Documentation#eighth]]
   * [[Block|Iodine-API-Documentation#block]]
   * [[Activity|Iodine-API-Documentation#activity]]
   * [[GET /api/eighth/get_activity/{aid}|Iodine-API-Documentation#get-apieighthget_activityaid]]
-  * [[GET /api/eighth/list_blocks/{uid}{?start_date,daysforward}|Iodine-API-Documentation#get-apieighthlist_blocksuidstart_datedaysforward]]
+  * [[GET /api/eighth/list_blocks{/uid}{?start_date,daysforward}|Iodine-API-Documentation#get-apieighthlist_blocksuidstart_datedaysforward]]
+  * GET /api/eighth/get_block/{bid}{/uid}
+  * GET /api/eighth/list_activities/{bid}
+  * POST /api/eighth/signup_activity
+  * GET /api/eighth/history{/uid}
+  * GET /api/eighth/mostoften{/uid}
+  * GET /api/eighth/absences{/uid}{?start_date}
+  * GET /eighth/vcp_schedule/favorite/uid/{aid}/bids/{bid}
 * [[News|Iodine-API-Documentation#news]]
   * [[Post|Iodine-API-Documentation#post]]
   * [[GET /api/news/show/{id}|Iodine-API-Documentation#get-apinewsshowid]]
@@ -22,7 +30,11 @@ This is an attempt to document the unofficial API of Iodine. Note that this docu
   * [[GET /news/unread/{id}|Iodine-API-Documentation#get-newsunreadid]]
 * [[Student Directory|Iodine-API-Documentation#student-directory]]
   * [[Info|Iodine-API-Documentation#info]]
-  * [[GET /api/studentdirectory/info/{uid}|Iodine-API-Documentation#get-apistudentdirectoryinfouid]]
+  * [[GET /api/studentdirectory/info{/uid}|Iodine-API-Documentation#get-apistudentdirectoryinfouid]]
+  * GET /api/studentdirectory/classes{/uid}
+  * GET /api/studentdirectory/class/{sid}
+  * GET /api/studentdirectory/search{?q}
+  * GET /api/studentdirectory/pictures{/uid}
 
 # Authentication
 Authentication is required for most APIs, excluding the Day Schedule API.
@@ -271,6 +283,8 @@ Note that only the first two blocks of each day are listed here.
 # Eighth
 The Eighth API allows users to view and sign up for 8th period activities.
 
+Most of the source code pertaining to authentication can be found in [eighth.mod.php5](https://github.com/tjcsl/iodine/blob/master/modules/eighth/eighth.mod.php5), as well as in the rest of the files in [that folder](https://github.com/tjcsl/iodine/tree/master/modules/eighth).
+
 ## Block
 The *Block* resource (XML) represents an 8th period block. This is a scheduled period during the school day during which users may sign up for 8th period activities to attend.
 
@@ -390,7 +404,7 @@ The result is an XML representation of the *Activity* inside of an `activity` ta
 </eighth>
 ```
 
-## GET /api/eighth/list_blocks/{uid}{?start_date,daysforward}
+## GET /api/eighth/list_blocks{/uid}{?start_date,daysforward}
 Retrieves all *Block* resources corresponding to the provided dates. The selected activities listed correspond to the provided UID.
 
 Note that the *Activity* resources returned from this method will NOT include the `member_count` or `capacity` fields.
@@ -760,7 +774,7 @@ Example:
 
 - `tjhsstSectionId` ID of the class section; comprised of the course ID and the section number (e.g. `740500-01`)
 
-## GET /api/studentdirectory/info/{uid}
+## GET /api/studentdirectory/info{/uid}
 Returns the *Info* resource corresponding to a specific user.
 
 The result is an XML representation of the *Info* resource inside of an `info` tag. This tag is a child of the root `studentdirectory` tag.
