@@ -799,19 +799,25 @@ Example:
   - `xfire`
   - `skype`
 
+#### Permissions
+Permissions indicate the user's privacy settings. For students, there are two sets of permissions. One of them indicates what their parents have approved to be shown on Iodine (ex. `perm-showaddress`) and the other indicates what they have selected in Iodine's settings (ex. `perm-showaddress-self`). Both must be `TRUE` for the information to be shown. For staff members, only the latter settings exist.
+
+Each of these is either `TRUE` or `FALSE`, if present.
+
+- `perm-showaddress`, `perm-showaddress-self` Address; affects `street`, `l`, `st`, `postalcode` proerties
+- `perm-showbirthday`, `perm-showbirthday-self` Birthday; affects `birthday` property
+- `perm-showeighth`, `perm-showeighth-self` 8th period schedule; affects Eighth API
+- `perm-showlocker`, `perm-showlocker-self` Locker number; affects `locker` proeprty
+- `perm-showmap`, `perm-showmap-self`
+- `perm-showpictures`, `perm-showpictures-self` Pictures; affects the `/pictures` endpoint
+- `perm-showschedule`, `perm-showschedule-self` Enrolled classes; affects `enrolledclass` property and Student Directory API
+- `perm-showtelephone`, `perm-showtelephone-self` Home phone; affects `homephone` property
+
 #### Other
-- Permissions: indicate the user's privacy settings on Iodine; that is, what they have chosen to show to other users (`TRUE` or `FALSE`)
-  - `perm-showaddress-self`
-  - `perm-showtelephone-self`
-  - `perm-showbirthday-self`
-  - `perm-showschedule-self`
-  - `perm-showeighth-self`
-  - `perm-showmap-self`
-  - `perm-showpictures-self`
-  - `perm-showlocker-self`
 - `locker` Presumably the user's locker number, if one is assigned (default `0`)
 - `eighthoffice-comments` Comments the 8th period office has made about this user ;)
 - `counselor` Iodine UID of the student's counselor
+- `is_admin` Whether the user is a sysadmin (`TRUE` or not present)
 
 #### Classes
 All classes are inside the `enrolledclass` tag, which contains more `enrolledclass` tags, which contain comma-separated name/value pairs (presumably some sort of an LDAP reference). The only important one is `tjhsstSectionId`.
