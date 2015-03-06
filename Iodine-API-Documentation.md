@@ -11,8 +11,8 @@ This is an attempt to document the unofficial API of Iodine. Note that this docu
 * [[Eighth|Iodine-API-Documentation#eighth]]
   * [[Block|Iodine-API-Documentation#block]]
   * [[Activity|Iodine-API-Documentation#activity]]
-  * [[GET /api/eighth/get_activity/{aid}|Iodine-API-Documentation#get-apieighthget-activityaid]]
-  * [[GET /api/eighth/list_blocks/{uid}{?start_date,daysforward}|Iodine-API-Documentation#get-apieighthlist-blocksuidstart-datedaysforward]]
+  * [[GET /api/eighth/get_activity/{aid}|Iodine-API-Documentation#get-apieighthget_activityaid]]
+  * [[GET /api/eighth/list_blocks/{uid}{?start_date,daysforward}|Iodine-API-Documentation#get-apieighthlist_blocksuidstart_datedaysforward]]
 * [[News|Iodine-API-Documentation#news]]
   * [[Post|Iodine-API-Documentation#post]]
   * [[GET /api/news/show/{id}|Iodine-API-Documentation#get-apinewsshowid]]
@@ -86,7 +86,7 @@ Body:
 <script type="text/javascript" src="https://iodine.tjhsst.edu/www/js/debug.js"></script>undefined</body>undefined</html>
 ```
 
-##### Example Result (failure)
+#### Example Result (failure)
 Headers:
 ```
 200 OK
@@ -116,7 +116,7 @@ Location: https://iodine.tjhsst.edu/
 ```
 
 # Day Schedule
-The Day Schedule API provides the bell schedule at TJHSST for every day. It's mostly accurate and works best with dates in the recent past or future. Iodine pulls this data from the official TJ calendar. It corresponds with the *dayschedule* module in Iodine.
+The Day Schedule API provides the bell schedule at TJHSST for every day. It's usually accurate, and best with dates in the recent past or future. Iodine pulls this data from the official TJ calendar. It corresponds with the *dayschedule* module in Iodine.
 
 This API does not require authentication.
 
@@ -189,7 +189,7 @@ Note that only the first two blocks are listed here.
 ## GET /ajax/dayschedule/json_exp{?start,end}
 Returns a collection of *Schedule* resources representing the dates ranging from *start* to *end*. 
 
-The result is a JSON map of each day to its corresponding *Schedule* resource, which is also represented as a JSON object.
+The result is a JSON map of each day to its corresponding *Schedule* resource, which is represented as a JSON object.
 
 #### Parameters
 - `start` (required) Start date to retrieve schedules from (ex. `20150203`)
@@ -272,45 +272,65 @@ Note that only the first two blocks of each day are listed here.
 The Eighth API allows users to view and sign up for 8th period activities.
 
 ## Block
+The *Block* resource (XML) represents an 8th period block. This is a scheduled period during the school day during which users may sign up for 8th period activities to attend.
+
+There are often multiple 8th period blocks in the same day, and they are distinguished by a letter, described in the property `type`. In common parlance, a block with type `B` may be referred to as `B-Block` or `8B`.
+
+Activity signups for each block are closed every day at the end of lunch. At this point, the block is marked as `locked` and only the 8th period office may make further modifications.
 
 ### Properties
 - `bid` The block's ID
-- `date` When the block takes place
-  - `str`
-  - `iso`
-  - `disp`
-- `disp` Display string representing the block
+- `date` The date when the block takes place
+  - `str` Formatted as an ISO date (e.g. `2015-03-06`)
+  - `iso` Formatted as an ISO date/time, with the time set to midnight (e.g. `2015-03-06T00:00:00-05:00`)
+  - `disp` Formatted as a displayable string (e.g. `March 6, 2015`)
+- `disp` A displayable string identifying the block (e.g. `Friday March 6th, 2015 Block A`)
 - `type` A letter identifying which 8th period block of the day this is (e.g. `A`, `B`, ... `F`)
 - `locked` Whether the block has been locked and no more changes may be made (`0` or `1`)
 - `activity` An *Activity* resource representing the activity that the logged-in user has selected
 
 ## Activity
+The *Activity* resource (XML) represents an 8th period activity, which users may sign up for. *Activity* resources are generally tied to a certain block. However, activities also have properties that are the same across all instances, such as their name. Activities are usually scheduled weeks in advance for a certain block and day of the week (e.g. every Friday B-Block).
+
+Each *Activity* resource is associated with sponsors and rooms. The sponsors of an activity are the staff members responsible for students during that activity. The rooms are where an activity takes place, and must be reserved in advance. The rooms generally determine what capacity each activity has. These are represented by the attributes `block_sponsors` and `block_rooms`. (It's not clear whether the `sponsors` and `rooms` attributes are used anymore.)
+
+### Types of activities
+"Restricted" activities are not open to all students. Usually, students are placed into one by the 8th period office at the request of a staff member. In this case, if they select another activity, they may not switch back. However, sometimes, some students are given the ability to sign up for a restricted activity, but not automatically placed. In this case, the web interface will not display the activity as restricted; however, **the API does not do this**, which [may be a bug](https://github.com/gengkev/thyroxine/issues/8).
+
+"Sticky" activities are those that the 8th period office has placed you into and mandated that you attend. You may not switch to another activity. These include counselor meetings, school-wide activities, remediation, detention, or other special circumstances. Sticky activities are always[?] restricted, because otherwise you could accidentally sticky yourself into an activity.
+
+"Both blocks" activities take up two blocks, A and B, continuing through the break between those blocks. You must sign up for the activity both blocks, or neither. These include tests that are longer than 40 minutes, such as the Bio Olympiad, Chem Olympiad, or AMC exams.
+
+"One a day" activities, in contrast, are usually popular. As a result, you may *not* sign up for more than one block of the activity.
+
+"Presign" activities are also popular. Signup is restricted to approximately 24 hours in advance, so that those who sign up early do not have an advantage over others.
+
+"Special" activities are not regularly scheduled, and students may find them interesting. They are listed at the top of the web interface, so that they can be easily noticed.
 
 ### Properties
-#### Always the same
+#### Intrinsic to the activity
+These properties are tied to all instances of the activity; they are the same regardless of the block the activity is scheduled for. They depend on only the activity ID.
+
 - `aid` Activity ID
 - `name` Name
 - `description` Description
-- Boolean flags (`0` or `1`)
+- Boolean values (`0` or `1`)
   - `restricted` Whether signup is restricted to certain users
-  - `presign` Whether signup is only allowed 1 day before the activity
+  - `presign` Whether signup is only allowed the day before the activity
   - `oneaday` Whether this activity may be selected only once a day
   - `bothblocks` Whether users must sign up for this activity during both A and B blocks
   - `sticky` Whether users are stuck to this activity (not permitted to select another activity)
-  - `special` Whether this activity is special (listed at the top)
+  - `special` Whether this activity is a special activity
   - `calendar`
 
-#### Dependent on the block
-Note that `member_count` and `capacity` are only returned when calling the get_block method.
+#### Specific to each scheduled activity
+These properties are tied to instances of activities scheduled for a specific block. These properties depend on both an activity ID and a block ID.
 
-- `comment` Comment about this activity during this block
+Note that there are some differences between the properties of the *Activity* resources returned in the body of the get_block method, and the *Activity* resources found elsewhere. **In particular, `member_count`, `capacity`, and `roomchanged` are only retrievable with the get_block method.** There are other properties not enumerated here that also differ.
+
+- `comment` Comment about what's happening in this activity during this block
 - `advertisement`
-- `block` A brief representation of the block
-  - `bid`
-  - `date`
-  - `block`
-  - `locked`
-- `bid` The block ID
+- `bid` The associated block ID
 - `block_sponsors` Staff sponsors of this activity
   - `sponsor`
     - `sid` Sponsor ID
@@ -323,10 +343,11 @@ Note that `member_count` and `capacity` are only returned when calling the get_b
     - `name` Name
     - `capacity` Capacity
 - `member_count` How many people are signed up for this activity
-- `capacity` The maximum number of people that may sign up for this activity
-- Boolean flags (`0` or `1`)
-  - `cancelled` Whether this activity has been cancelled
-  - `attendancetaken` Whether attendance has been taken for this activity
+- `capacity` The maximum number of people that may sign up for this activity (`-1` if unlimited capacity)
+- Boolean values (`0` or `1`)
+  - `cancelled` Whether this activity has been cancelled for this block
+  - `attendancetaken` Whether this activity's attendance has been taken for this block
+  - `roomchanged`
 
 ## GET /api/eighth/get_activity/{aid}
 Retrieves the *Activity* with the given AID.
@@ -378,8 +399,8 @@ The result is an XML representation of each *Block*, each of which is inside an 
 
 #### Parameters
 - `uid` (default: current user) The Iodine UID or UID number of the user to obtain the selected activities of; this will fail if the logged-in user does not have permission to view that user's 8th period schedule
-- `start_date` (default: date of next block) The date at which to begin retrieving *Block* resources
-- `daysforward` (default: `99999`) The number of days to retrieve *Block* resources from
+- `start_date` (default: date of next block) The date to begin retrieving *Block* resources from
+- `daysforward` (default: `99999`) The number of days after the start date to retrieve *Block* resources
 
 #### Example Result
 
@@ -410,11 +431,13 @@ The result is an XML representation of each *Block*, each of which is inside an 
       <type>A</type>
       <locked>0</locked>
       <activity>
-        <aid>999</aid>
-        <name>Z-HAS NOT SELECTED AN ACTIVITY</name>
+        <aid>204</aid>
+        <name>Computer Team (Senior)</name>
         <sponsors/>
-        <rooms/>
-        <description>No description available</description>
+        <rooms>
+          <room>1</room>
+        </rooms>
+        <description>Our objective is to practice and enhance problem-solving skills involving programming. We compete in several contests, including USACO, Topcoder, and ACM on the national/international level.</description>
         <restricted>0</restricted>
         <presign>0</presign>
         <oneaday>0</oneaday>
@@ -429,8 +452,21 @@ The result is an XML representation of each *Block*, each of which is inside an 
           <locked>0</locked>
         </block>
         <bid>2922</bid>
-        <block_sponsors/>
-        <block_rooms/>
+        <block_sponsors>
+          <sponsor>
+            <sid>1266</sid>
+            <fname>Thomas</fname>
+            <lname>Rudwick</lname>
+            <userid>95</userid>
+          </sponsor>
+        </block_sponsors>
+        <block_rooms>
+          <room>
+            <rid>1605</rid>
+            <name>200 Sys Lab (50)</name>
+            <capacity>50</capacity>
+          </room>
+        </block_rooms>
         <cancelled>0</cancelled>
         <comment></comment>
         <advertisement></advertisement>
@@ -447,7 +483,9 @@ The result is an XML representation of each *Block*, each of which is inside an 
       <disp>Friday March 6th, 2015 Block B</disp>
       <type>B</type>
       <locked>0</locked>
+      <activity>
         <!-- ... -->
+      </activity>
     </block>
     <block>
       <bid>2918</bid>
@@ -470,7 +508,6 @@ The result is an XML representation of each *Block*, each of which is inside an 
 ```
 
 
-
 # News
 The News API provides access news items that are posted on Iodine. It corresponds to the *news* module in Iodine.
 
@@ -488,13 +525,14 @@ The *Post* resource (XML) represents a single news article.
 - `title` The post title (occasionally contains HTML)
 - `text` The post body in HTML format (within a CDATA block in XML)
 - `posted` The time at which the post was originally posted (ex. `2015-01-27 15:24:36`)
-- `expire` The time at which the post will expire and no longer be visible
-- `visible` Whether the post is visible (`0` or `1`)
-- `public` Whether the post should be posted publicly, for example on Twitter (`0` or `1`) 
+- `expire` The time at which the post will expire
 - `groups` The groups that can view the news article
 - `likedcount` How many users have liked this post
-- `liked` Whether the current user has liked this post (`0` or `1`)
-- `read` Whether the current user has marked the article as read (`0` or `1`)
+- Boolean values (`0` or `1`)
+  - `liked` Whether the current user has liked this post
+  - `read` Whether the current user has marked the article as read
+  - `visible` If false, the post is hidden
+  - `public` Whether the post should be posted publicly, for example on Twitter
 
 
 ## GET /api/news/show/{id}
@@ -503,7 +541,7 @@ Retrieves the *Post* with the given ID.
 The result is an XML representation of the *Post* inside of a `post` tag. This tag is a child of the root `news` tag.
 
 #### Parameters
-- `id` (required) ID of the requested *Post* (ex. `2757`)
+- `id` (required) ID of the requested *Post* resource (ex. `2757`)
 
 #### Example Result
 ```xml
