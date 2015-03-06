@@ -5,12 +5,13 @@ This is an attempt to document the unofficial API of Iodine. Note that this docu
   * [[Login (POST /api/)|Iodine-API-Documentation#login-post-api]]
   * [[Logout (GET /logout)|Iodine-API-Documentation#logout-get-logout]]
 * [[Day Schedule|Iodine-API-Documentation#day-schedule]]
+  * [[Block|Iodine-API-Documentation#block]]
   * [[Schedule|Iodine-API-Documentation#schedule]]
   * [[GET /ajax/dayschedule/json{?date}|Iodine-API-Documentation#get-ajaxdayschedulejsondate]]
   * [[GET /ajax/dayschedule/json_exp{?start,end}|Iodine-API-Documentation#get-ajaxdayschedulejson_expstartend]]
   * GET /api/dayschedule{?date}
 * [[Eighth|Iodine-API-Documentation#eighth]]
-  * [[Block|Iodine-API-Documentation#block]]
+  * [[Block|Iodine-API-Documentation#block-2]]
   * [[Activity|Iodine-API-Documentation#activity]]
   * [[GET /api/eighth/list_blocks{/uid}{?start_date,daysforward}|Iodine-API-Documentation#get-apieighthlist_blocksuidstart_datedaysforward]]
   * GET /api/eighth/get_block/{bid}{/uid}
@@ -130,6 +131,8 @@ Body:
 Location: https://iodine.tjhsst.edu/
 ```
 
+
+
 # Day Schedule
 The Day Schedule API provides the bell schedule at TJHSST for every day. It's usually accurate, and best with dates in the recent past or future. Iodine pulls this data from the official TJ calendar. It corresponds with the *dayschedule* module in Iodine.
 
@@ -137,8 +140,21 @@ This API does not require authentication.
 
 Most of the source code pertaining to this module can be found inside [dayschedule.mod.php5](https://github.com/tjcsl/iodine/blob/master/modules/dayschedule/dayschedule.mod.php5).
 
+
+## Block
+The *Block* resource (JSON) represents a block, or period, inside a certain schedule. It provides the name and start/end times of that block.
+
+### Properties
+- `num` The block's position in the schedule (1-indexed)
+- `name` A human-readable description of the block (may contain `<br>`) (e.g. `Period 1`)
+- `times`
+  - `start` When the block starts
+  - `end` When the block ends
+  - `times` The start and end times in a human-readable form
+
+
 ## Schedule
-The *Schedule* resource (JSON) represents the bell schedule on a single day, consisting of multiple *Period* resources.
+The *Schedule* resource (JSON) represents the bell schedule on a single day, consisting of multiple *Block* resources.
 
 ### Properties
 - `dayname` Human-readable date, e.g. "Tuesday, February 3"
@@ -147,13 +163,8 @@ The *Schedule* resource (JSON) represents the bell schedule on a single day, con
   - `today` The date of the retrieved schedule (ex. `20150203`)
   - `yesterday` (ex. `20150202`)
   - `tomorrow` (ex. `20150204`)
-- `schedule` A collection of blocks
-  - `num` The block's position in the schedule (1-indexed)
-  - `name` A human-readable description of the period (may contain `<br>`)
-  - `times`
-    - `start` When the block starts
-    - `end` When the block ends
-    - `times` The start and end times in a human-readable form
+- `schedule` A collection of *Block* resources
+
 
 ### GET /ajax/dayschedule/json{?date}
 Returns the *Schedule* resource for a specific date.
