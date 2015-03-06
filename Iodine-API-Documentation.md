@@ -281,7 +281,9 @@ Note that only the first two blocks of each day are listed here.
 
 
 # Eighth
-The Eighth API allows users to view and sign up for 8th period activities.
+The Eighth API allows users to view and sign up for 8th period activities. It corresponds to the *eighth* module in Iodine.
+
+**All methods in this API require the user to be signed in to an Iodine account.**
 
 Most of the source code pertaining to authentication can be found in [eighth.mod.php5](https://github.com/tjcsl/iodine/blob/master/modules/eighth/eighth.mod.php5), as well as in the rest of the files in [that folder](https://github.com/tjcsl/iodine/tree/master/modules/eighth).
 
