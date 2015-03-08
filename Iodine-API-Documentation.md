@@ -804,14 +804,14 @@ Permissions indicate the user's privacy settings. For students, there are two se
 
 Each of these is either `TRUE` or `FALSE`, if present.
 
-- `perm-showaddress`, `perm-showaddress-self` Address; affects `street`, `l`, `st`, `postalcode` proerties
-- `perm-showbirthday`, `perm-showbirthday-self` Birthday; affects `birthday` property
-- `perm-showeighth`, `perm-showeighth-self` 8th period schedule; affects Eighth API
-- `perm-showlocker`, `perm-showlocker-self` Locker number; affects `locker` proeprty
-- `perm-showmap`, `perm-showmap-self`
-- `perm-showpictures`, `perm-showpictures-self` Pictures; affects the `/pictures` endpoint
-- `perm-showschedule`, `perm-showschedule-self` Enrolled classes; affects `enrolledclass` property and Student Directory API
-- `perm-showtelephone`, `perm-showtelephone-self` Home phone; affects `homephone` property
+- `perm-showaddress(-self)` Address; affects `street`, `l`, `st`, `postalcode` proerties
+- `perm-showbirthday(-self)` Birthday; affects `birthday` property
+- `perm-showeighth(-self)` 8th period schedule; affects Eighth API
+- `perm-showlocker(-self)` Locker number; affects `locker` proeprty
+- `perm-showmap(-self)`
+- `perm-showpictures(-self)` Pictures; affects the `/pictures` endpoint
+- `perm-showschedule(-self)` Enrolled classes; affects `enrolledclass` property and Student Directory API
+- `perm-showtelephone(-self)` Home phone; affects `homephone` property
 
 #### Other
 - `locker` Presumably the user's locker number, if one is assigned (default `0`)
