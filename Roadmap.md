@@ -1,5 +1,5 @@
 
-# News
+## News
 
 * [x] Read news articles
 * [x] Synchronize news
@@ -8,7 +8,7 @@
 * [ ] Like/unlike articles
 * [ ] Notify for new articles
 
-# Eighth
+## Eighth
 
 * [x] Display 8th period blocks
 * [x] Synchronize blocks
@@ -21,20 +21,20 @@
 * [ ] Notify when activity is cancelled
 * [ ] Notify reminder to sign up
 
-# Schedule
+## Schedule
 * [ ] View bell schedule
 * [ ] View user's courses
 
-# Directory
+## Directory
 * [ ] View information about user
 * [ ] Search for other students
 
-# Code quality
+## Code quality
 * [ ] Redo package structure
 * [ ] View/Controller separation
 * [ ] Stop copy-pasting access token code
-* [ ] Reorganize parsing/API classes
+* [ ] Reorganize parsing/API/networking classes
 * [ ] Get rid of createMergeBatch
 
-# User interface
+## User interface
 * [ ] Get rid of everything
