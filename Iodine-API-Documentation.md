@@ -569,6 +569,8 @@ Most of the source code pertaining to this module can be found in [news.mod.php5
 ## Post
 The *Post* resource (XML) represents a single news article.
 
+Note: there are several issues with liking articles; namely, **the `liked` property may not change**. See the like method below for details.
+
 ### Properties
 - `id` ID of the post
 - `title` Post title; may contain HTML
@@ -695,7 +697,7 @@ The posts' positions are sorted by time, with the most recent post having positi
 ## GET /news/like/{id}
 Either "likes" or "unlikes" a *Post*, modifying the `liked` attribute of the *Post* for the logged-in user. The action that occurs is determined by the current state. For example, if `liked` is currently `0`, this will change it to `1`, and vice versa.
 
-The effects of this method appear to be fairly inconsistent, based on basic tests with the web interface. In addition, this method is inherently subject to race conditions. **Do not rely upon its results.**
+Based on basic testing, it appears that **the `liked` attribute does not change** after liking a post, even though the total `likedcount` changes. This has only begun occurring recently (it's probably a bug in Iodine). In addition, even if it were possible to tell whether an article has been liked, this method is inherently subject to race conditions, so do not rely upon its results.
 
 The result is the Iodine news page, located at [/news](https://iodine.tjhsst.edu/news/). Note that the requested article may not even be in the result, so it should be ignored.
 
