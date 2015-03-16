@@ -760,6 +760,8 @@ Note that the web interface displays full names in the format "William (Bill) Je
 - `title` Title (ex. `Mr.`)
 
 #### Identity (LDAP)
+Note that `tjhsstStudentId` denotes the user's FCPS ID, also known as the student ID (however it also exists for teachers). It is the username used to sign into the FCPS domain on Windows computers, or to sign into [fcpsschools.net]. For students it is a seven-digit numeric code. Normally, only your own ID is visible, but other users' IDs can be found by searching the fcpsschools.net directory [using the Directory API](https://developers.google.com/admin-sdk/directory/v1/guides/search-users) or by using the "Directory" tab in Google Contacts directly.
+
 - `objectclass` (`tjhsstStudent`, `tjhsstTeacher`, ?)
 - `iodineuid` Iodine/TJ username (ex. `awilliam`)
 - `iodineuidnumber` Iodine UID number, not FCPS ID (ex. `8889`)
