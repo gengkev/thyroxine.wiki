@@ -1,7 +1,10 @@
 This is an attempt to document various API endpoints that Iodine provides, in the hope that it may be useful to other developers. Note that this documentation is unofficial; that is, not sanctioned by anyone. All paths are relative to https://iodine.tjhsst.edu/, or to the path to an Iodine installation.
 
+Creating this page was quite an adventure; alas, Iodine is soon to be replaced by its successor, [Ion](https://github.com/tjcsl/ion). Here's to hoping that Ion will have more complete and less hacky API coverage.
+
 # Table of Contents
 * [[Authentication|Iodine-API-Documentation#authentication]]
+  * [[Authentication error|Iodine-API-Documentation#authentication-error]]
   * [[Login (POST /api/)|Iodine-API-Documentation#login-post-api]]
   * [[Logout (GET /logout)|Iodine-API-Documentation#logout-get-logout]]
 * [[Day Schedule|Iodine-API-Documentation#day-schedule]]
@@ -48,6 +51,28 @@ Authentication is required for most APIs, excluding the Day Schedule API.
 To remain logged in, you must handle cookies yourself. You must retain the PHPSESSID cookie, and optionally the IODINE_PASS_VECTOR cookie.
 
 Most of the source code pertaining to authentication can be found in [auth.class.php5](https://github.com/tjcsl/iodine/blob/master/modules/auth/auth.class.php5).
+
+
+## Authentication error
+If you make a request through the standard API that requires authentication, but you aren't logged in, you will receive a `401 Unauthorized`. This could be because you never logged in, or your session expired. You should then attempt to authorize.
+
+#### Example Result
+
+```
+401 Unauthorized
+```
+
+Body:
+
+```
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<auth>
+ <error>
+  <message>You are not logged in.</message>
+  <login_base_url/>
+ </error>
+</auth>
+```
 
 
 ## Login (POST /api/)
