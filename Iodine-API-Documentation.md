@@ -64,7 +64,7 @@ If you make a request through the standard API that requires authentication, but
 
 Body:
 
-```
+```xml
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <auth>
  <error>
